@@ -9,6 +9,11 @@ import { geometry } from './geometry'
 import { element } from './elements'
 export function validate(m: Mesh) {
   meshSchema.parse(m)
+  if (m.deltaTByElement)
+    check(
+      m.kind === 'Stress' && m.deltaTByElement.length === m.elements.length,
+      'INVALID TEMPERATURE FIELD',
+    )
   validateMesh(m.nodes, m.elements)
   const ids = new Set<string>(),
     group = m.nodes.map((_, i) => i),
@@ -127,8 +132,9 @@ export function solve(
     entries: Entry[] = [],
     mass = Array(size).fill(0) as V
   let totalMass = 0
-  const parts = m.elements.map((e) => {
-    const part = element(m, e, c),
+  const parts = m.elements.map((e, i) => {
+    const local = m.deltaTByElement ? { ...c, deltaT: c.deltaT + m.deltaTByElement[i] } : c
+    const part = element(m, e, local),
       ids = e.flatMap((i) => Array.from({ length: d }, (_, k) => i * d + k))
     totalMass += part.mass
     ids.forEach((i, a) => {
@@ -210,7 +216,7 @@ export function solve(
     moment,
     mass: totalMass,
     energy,
-    energyError: c.deltaT ? null : balance(work, 0, 0, energy),
+    energyError: c.deltaT || m.deltaTByElement ? null : balance(work, 0, 0, energy),
     maxDisplacement,
     maxStress,
     critical: vm.indexOf(maxStress),

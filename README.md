@@ -1,5 +1,7 @@
 # BARA SIM
 
+[STEP 19 · 전기·열 연성 해석](docs/STEP19/REPORT.ko.md) · [프롬프트](docs/STEP19/PROMPT.ko.md)
+
 [STEP 14–18 개발 및 검증 보고서](docs/STEP14-18.ko.md)
 
 [STEP 18 · Heat Transfer Foundation](docs/STEP18/HEAT_TRANSFER.md)

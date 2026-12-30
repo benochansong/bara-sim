@@ -9,6 +9,7 @@ export const meshSchema = z.object({
   elements: rows,
   loads: rows,
   locks: rows,
+  deltaTByElement: z.array(z.number()).max(5000).optional(),
 })
 export type Mesh = z.infer<typeof meshSchema>
 export const dofs = { Bar: 1, Truss: 2, Space: 3, Frame: 3, Stress: 2, Strain: 2, Solid: 3 }

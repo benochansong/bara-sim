@@ -256,6 +256,13 @@ export default function Workspace() {
             {analytical ? t('Analytical / ODE', '해석식 / ODE') : kind}
           </p>
           {c.source && <p>{c.source}</p>}
+          {c.custom?.deltaTByElement?.length ? (
+            <p>
+              {t('Element ΔT', '요소별 ΔT')} {Math.min(...c.custom.deltaTByElement).toFixed(3)} –{' '}
+              {Math.max(...c.custom.deltaTByElement).toFixed(3)} K ·{' '}
+              {t('Uniform ΔT adds an offset.', '균일 ΔT는 추가 온도차입니다.')}
+            </p>
+          ) : null}
           <h3>{t(tabs[tab], ko[tab])}</h3>
           {tab === 0 && (
             <>

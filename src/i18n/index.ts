@@ -4,6 +4,7 @@ import {
   Boxes,
   Wind,
   Thermometer,
+  CircuitBoard,
   Home,
   Box,
   Cog,
@@ -37,6 +38,7 @@ export const icons = {
   fem: Boxes,
   cfd: Wind,
   thermal: Thermometer,
+  electrothermal: CircuitBoard,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -73,6 +75,7 @@ export const names = [
   '유한요소해석',
   '전산유체역학',
   '열전달',
+  '전기·열 연성',
   '분석',
   '설정',
 ]
@@ -131,5 +134,6 @@ export const available: Page[] = [
   'fem',
   'cfd',
   'thermal',
+  'electrothermal',
   'analytics',
 ]

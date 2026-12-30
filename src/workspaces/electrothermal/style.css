@@ -1,0 +1,549 @@
+.et {
+  --et-dim: #9bafc6;
+  --et-edge: #27374e;
+  padding: 16px 19px 8px;
+  color: #e7f1fc;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.et-title,
+.et-tools,
+.et h3,
+.et-bar,
+.et-bar b,
+.et-metrics span,
+.et-fields,
+.et-picks,
+.et-picks span,
+.et-scale,
+.et-legend-head,
+.et-chart-key,
+.et-datum,
+.et-number,
+.et-check,
+.et-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.et-title {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.et-title h1 {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  margin: 0 0 3px;
+  font-weight: 600;
+}
+.et-mark {
+  height: 42px;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #15334e;
+  color: #60c6ff;
+  border: 1px solid #22537b;
+}
+.et .et-mark svg {
+  width: 24px;
+  height: 24px;
+}
+.et-title span,
+.et small,
+.et p,
+.et-note,
+.et-bar span,
+.et-chart-key {
+  color: var(--et-dim);
+}
+.et-state {
+  padding: 5px 9px;
+  background: #172536;
+  border: 1px solid #263950;
+  border-radius: 5px;
+}
+.et-state.green {
+  background: #0d292b;
+  border-color: #184240;
+}
+.et-tools {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.et-tools button,
+.et-picks button,
+.et-bar button {
+  background: #152336;
+  border: 1px solid #2a3d55;
+  font-size: 12px;
+}
+.et .lucide {
+  width: 15px;
+  height: 15px;
+}
+.et button {
+  padding: 6px 9px;
+  gap: 6px;
+  line-height: 1.35;
+}
+.et button[aria-pressed='true'] {
+  color: #79ceff;
+  border-color: #32618a;
+  background: #173753;
+}
+.et-layout {
+  display: grid;
+  grid-template-columns: 239px minmax(0, 1fr) 250px;
+  gap: 14px;
+  align-items: start;
+}
+.et-layout > * {
+  min-width: 0;
+}
+.et-box {
+  background: #101b2b;
+  border: 1px solid var(--et-edge);
+  border-radius: 9px;
+  overflow: hidden;
+  min-width: 0;
+}
+.et-inputs,
+.et-inspector {
+  padding: 0 15px 13px;
+}
+.et h3 {
+  margin: 12px -15px 9px;
+  padding: 14px 15px 3px;
+  font-size: 13px;
+  letter-spacing: 0.15px;
+  font-weight: 600;
+  border-top: 1px solid var(--et-edge);
+}
+.et h3:first-child {
+  margin-top: 0;
+  border: 0;
+}
+.et h3 svg,
+.et-bar svg,
+.et-fields svg {
+  color: #61bdfa;
+}
+.et h3 small,
+.et h3 button,
+.et-bar button,
+.et-picks span {
+  margin-left: auto;
+}
+.et h3 button {
+  padding: 0;
+}
+.et small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.et p,
+.et-note {
+  line-height: 1.5;
+  font-size: 11.5px;
+  margin: 7px 0 0;
+}
+.et-note {
+  text-align: right;
+  margin: 11px 0;
+}
+.et input,
+.et select {
+  margin: 0;
+  height: 29px;
+  width: 100%;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.et input[readonly] {
+  color: var(--et-dim);
+}
+.et-number {
+  justify-content: space-between;
+  min-height: 34px;
+  color: #bdcee1;
+}
+.et-number input,
+.et-number select {
+  width: 88px;
+  color: #e9f3ff;
+  text-align: right;
+}
+.et-number input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.et-check {
+  color: #bed2e9;
+  margin: 7px 0;
+}
+.et-check input {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.et summary {
+  color: #7cbdea;
+  cursor: pointer;
+  margin: 9px 0;
+}
+.et-shapes,
+.et-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.et-shapes button,
+.et-tabs button {
+  flex: 1;
+  background: #0b1422;
+  border: 1px solid #263952;
+}
+.et-shapes button {
+  flex-direction: column;
+  color: #92a7c1;
+  padding: 9px 3px 6px;
+  gap: 3px;
+}
+.et-shapes svg {
+  width: 42px;
+}
+.et-center {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+.et-bar {
+  flex-wrap: wrap;
+}
+.et-bar b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.et-bar span {
+  margin-left: auto;
+}
+.et-bar span + button {
+  margin-left: 0;
+}
+.et-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.et-metrics > .et-box {
+  padding: 12px 13px;
+}
+.et-metrics span {
+  color: #b2c3d7;
+  font-size: 11.5px;
+  gap: 5px;
+}
+.et-metrics .et-box div {
+  font-size: 23px;
+  letter-spacing: -0.4px;
+  font-weight: 550;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.et-metrics small {
+  letter-spacing: 0;
+}
+.et-metrics svg {
+  color: #5abaff;
+}
+.et-metrics .et-box:first-child svg,
+.et-chart-key b {
+  color: #ffb564;
+}
+.et-metrics .et-box:last-child svg {
+  color: #58e2bd;
+}
+.et-fields,
+.et-picks,
+.et-chart-key {
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  gap: 5px;
+}
+.et-fields {
+  border-bottom: 1px solid var(--et-edge);
+}
+.et-fields button {
+  font-size: 12px;
+}
+.et-plane {
+  background-color: #0b1422;
+  background-image:
+    linear-gradient(#19253688 1px, transparent 1px),
+    linear-gradient(90deg, #19253688 1px, transparent 1px);
+  background-size: 26px 26px;
+  padding: 10px 15px 15px;
+}
+.et-legend-head {
+  justify-content: space-between;
+  color: var(--et-dim);
+  margin-bottom: 5px;
+}
+.et-legend-head button {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+.et-map text,
+.et-profile text {
+  font:
+    13px 'Segoe UI',
+    sans-serif;
+  fill: #a6bdd6;
+}
+.et-field-svg,
+.et-profile > svg {
+  display: block;
+  width: 100%;
+  max-height: 36vh;
+  margin: auto;
+}
+.et [data-cell] {
+  cursor: crosshair;
+}
+.et [data-cell]:hover {
+  stroke: white;
+  stroke-width: 1.5px;
+}
+.et-scale {
+  margin: 4px auto 0;
+  max-width: 85%;
+  font:
+    11px Consolas,
+    monospace;
+}
+.et-scale i {
+  flex: 1;
+  display: block;
+  height: 7px;
+  border-radius: 3px;
+}
+.et-scale b {
+  color: #bbcee3;
+}
+.et-picks {
+  border-top: 1px solid var(--et-edge);
+}
+.et-picks span {
+  margin: 0 auto 0 0;
+  color: var(--et-dim);
+}
+.et-picks button {
+  font-size: 11.5px;
+  padding: 5px 9px;
+}
+.et-chart-key {
+  gap: 14px;
+  justify-content: flex-end;
+  padding: 10px 17px 0;
+}
+.et-chart-key span {
+  margin-right: auto;
+}
+.et-profile > svg {
+  padding: 0 13px 10px;
+  max-height: 19vh;
+}
+.et-position {
+  margin-bottom: 5px;
+  border-radius: 5px;
+  padding: 8px 9px;
+  background: #0a1421;
+  color: #87d1ff;
+  font:
+    12px Consolas,
+    monospace;
+}
+.et-datum {
+  justify-content: space-between;
+  min-height: 31px;
+  border-bottom: 1px solid #1b293b;
+  gap: 4px;
+  color: #afc1d7;
+}
+.et-datum b {
+  color: #e5f1fc;
+  font-weight: 500;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+.et-datum small {
+  font-family: 'Segoe UI', sans-serif;
+  display: inline-block;
+}
+.et .et-primary {
+  width: 100%;
+  background: #17476e;
+  color: #c3ecff;
+  border: 1px solid #2c70a3;
+  margin-top: 12px;
+  min-height: 34px;
+  font-weight: 600;
+}
+.et-empty {
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  gap: 10px;
+  grid-column: 1/-1;
+}
+.et-empty .et-primary {
+  max-width: 180px;
+}
+.et-empty > svg.lucide {
+  width: 28px;
+  height: 28px;
+  color: #72cbff;
+}
+.et-warn,
+.et-empty [role='alert'] {
+  color: #ffc379;
+}
+.et-warn {
+  justify-content: space-between;
+  padding: 5px 9px;
+  background: #392b21;
+  margin-bottom: 6px;
+}
+@container (max-width:1150px) {
+  .et-layout {
+    grid-template-columns: 215px minmax(0, 1fr) 222px;
+    gap: 9px;
+  }
+  .et-metrics > .et-box {
+    padding: 9px 8px;
+  }
+  .et-metrics .et-box div {
+    font-size: 19px;
+  }
+  .et-metrics svg {
+    display: none;
+  }
+  .et-fields button {
+    padding: 6px;
+  }
+  .et-inputs,
+  .et-inspector {
+    padding-inline: 11px;
+  }
+  .et h3 {
+    margin-inline: -11px;
+    padding-inline: 11px;
+  }
+}
+@container (max-width:960px) {
+  .et-layout {
+    grid-template-columns: 221px minmax(0, 1fr);
+  }
+  .et-inspector {
+    grid-column: 2;
+  }
+  .et-inputs {
+    grid-row: 1/3;
+  }
+  .et-state {
+    margin-left: auto;
+  }
+  .et-tools {
+    margin-left: 0;
+  }
+  .et-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container (max-width:685px) {
+  .et-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .et-title {
+    gap: 9px;
+  }
+  .et-title h1 {
+    font-size: 16px;
+  }
+  .et-mark {
+    display: none;
+  }
+  .et-state {
+    margin-left: 0;
+  }
+  .et-tools {
+    gap: 4px;
+  }
+  .et-tools button {
+    padding: 6px;
+  }
+  .et-center {
+    order: -1;
+  }
+  .et-scale {
+    max-width: 100%;
+  }
+  .et-inputs,
+  .et-inspector {
+    padding-inline: 14px;
+  }
+  .et-fields {
+    gap: 3px;
+    padding: 7px;
+  }
+  .et-fields button {
+    font-size: 11px;
+  }
+  .et-fields:not(.et-profile .et-fields) button {
+    width: calc(50% - 2px);
+  }
+  .et-bar {
+    gap: 6px;
+  }
+  .et-bar span {
+    order: 3;
+    width: 100%;
+  }
+  .et-bar span + button {
+    margin-left: auto;
+  }
+  .et-chart-key {
+    gap: 8px;
+    font-size: 11px;
+  }
+  .et-plane {
+    padding: 8px;
+  }
+  .et-picks span {
+    width: 100%;
+  }
+  .et-note {
+    text-align: left;
+  }
+  .et-profile > svg {
+    padding: 0;
+  }
+  .et-map text,
+  .et-profile text {
+    font-size: 17px;
+  }
+}
+@media (max-width: 720px) {
+  main.et {
+    padding: 10px;
+  }
+}

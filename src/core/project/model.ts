@@ -1,3 +1,4 @@
+import { config as electrothermalConfig } from '../electrothermal/model'
 import { config as thermalConfig } from '../thermal/model'
 import { config as cfdConfig } from '../cfd/model'
 import { config as femConfig } from '../fem/model'
@@ -143,6 +144,7 @@ export const schema = z
     control: control.prefault({}),
     sky: sky.prefault({}),
     thermal: thermalConfig.prefault({}),
+    electrothermal: electrothermalConfig.prefault({}),
     cfd: cfdConfig.prefault({}),
     fem: femConfig.prefault({}),
     numerical: notebook.prefault({}),
