@@ -1,0 +1,3 @@
+# SYSTEM AUDIT · 16
+
+STEP 02 stores visible Item transforms separately from simulation data. STEP 03 uses Rapier rigid bodies. Neither surface triangles nor collision shapes establish structural stiffness. STEP 14 supplies illustrative densities, expansion, balance and scalar SI outputs. STEP 15 supplies validated array operations, grids, sparse assembly, iterative and dense solvers and symmetric eigensystems. Its 1D fixed-left demonstration lacks general DOF and stress recovery. Reuse the numerical layer for a separate FEM project field. No native BARA CAD format definition or certified material database was found in this checkout.
