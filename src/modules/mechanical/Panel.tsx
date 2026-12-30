@@ -1,3 +1,4 @@
+import {useTerm} from '../../i18n/terms'
 import {useState} from 'react'
 import {Check,Num,Choice} from '../../components/Fields'
 import {loadScene} from '../../components/PhysicsPanel'
@@ -6,10 +7,10 @@ import {edit,useEditor,useT} from '../../stores/editor'
 import {gears,motors,bearings,links,includes,parts} from './catalog'
 import {align,belt,calc,mechanicalLab,omega,pitch,ratio} from './Motion'
 import type {Item} from '../../core/project/model'
-export function MechanicalLibrary(){
+export function MechanicalLibrary(){const term=useTerm();
 const t=useT()
 return <><details open><summary>{t('Mechanical parts','기계 부품')}</summary>
-{[gears,['Shaft','Pulley','Belt'] as const,bearings,motors,links].map((list,i)=><details key={i} open={!i}><summary>{t(['Gears','Transmission','Bearings','Motors','Linkage'][i],['기어','동력 전달','베어링','모터','링크'][i])}</summary><div className="parts">{list.map(k=><button key={k} onClick={()=>add(k)}>{k}</button>)}</div></details>)}</details></>}
+{[gears,['Shaft','Pulley','Belt'] as const,bearings,motors,links].map((list,i)=><details key={i} open={!i}><summary>{t(['Gears','Transmission','Bearings','Motors','Linkage'][i],['기어','동력 전달','베어링','모터','링크'][i])}</summary><div className="parts">{list.map(k=><button key={k} onClick={()=>add(k)}>{term(k)}</button>)}</div></details>)}</details></>}
 export function MechanicalLabs(){const t=useT()
 return <details open><summary>{t('Mechanical experiments','기계 실험')}</summary>{['Gear ratio','Pulley drive','Motor load','Crank','Bearing'].map((x,i)=><button key={x} onClick={()=>loadScene(mechanicalLab(i))}>{t(x,['기어비','풀리 전달','모터 부하','크랭크','베어링'][i])}</button>)}</details>}
 function Calculator(){

@@ -12,4 +12,4 @@ export type Translate=(en:string,ko:string)=>string
 export const translate=(ko:boolean):Translate=>(a,b)=>ko?b:a
 export const label=(p:Page,t:Translate)=>t(p.toUpperCase(),names[pages.indexOf(p)])
 export const status=(s:string,t:Translate)=>s==='running'?t('Running','실행 중'):s==='paused'?t('Paused','일시정지'):t('Ready','준비')
-export const available:Page[]=['home','settings','workspace','mechanical','analytics']
+export const available:Page[]=['home','settings','workspace','mechanical','industrial','analytics']

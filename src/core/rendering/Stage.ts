@@ -1,3 +1,4 @@
+import {display} from '../../modules/industrial/models'
 import {animatePart} from '../../modules/mechanical/models'
 import {Runtime} from '../simulation/Runtime'
 import * as T from 'three'
@@ -91,8 +92,8 @@ const next=new Map(project.objects.map(o=>[o.id,o]))
 for(const [key,node] of this.nodes)if(!next.has(key)){dispose(node);this.nodes.delete(key)}
 for(const o of project.objects){
 let n=this.nodes.get(o.id)
-if(!n||this.previous.get(o.id)?.kind!==o.kind||this.previous.get(o.id)?.drive!==o.drive||this.previous.get(o.id)?.position!==o.position&&o.drive.cut){if(n)dispose(n);n=build(o);n.userData.id=o.id;this.nodes.set(o.id,n);this.scene.add(n)}
-if(run==='ready'){if(n.getObjectByName('rotor'))animatePart(n,o,0)}
+if(!n||this.previous.get(o.id)?.kind!==o.kind||this.previous.get(o.id)?.drive!==o.drive||this.previous.get(o.id)?.equipment!==o.equipment||this.previous.get(o.id)?.position!==o.position&&o.drive.cut){if(n)dispose(n);n=build(o);n.userData.id=o.id;this.nodes.set(o.id,n);this.scene.add(n)}
+if(run==='ready'){if(n.getObjectByName('lamp'))display(n,o,0,0,Math.min(o.equipment.initial,o.equipment.capacity),false,o.equipment.fault,false);if(n.getObjectByName('rotor'))animatePart(n,o,0)}
 apply(n,o)
 if(o.visible&&selection.includes(o.id)){
 const h=new T.BoxHelper(n,0x42e4ff);this.scene.add(h);this.boxes.push(h)

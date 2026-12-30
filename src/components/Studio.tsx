@@ -1,3 +1,5 @@
+import {useTerm} from '../i18n/terms'
+import {Emergency,IndustrialLibrary,IndustrialLabs,IndustrialPanel,factoryTabs} from '../modules/industrial/Panel'
 import {MechanicalLibrary,MechanicalPanel,MechanicalLabs} from '../modules/mechanical/Panel'
 import {useEffect,useRef,useState} from 'react'
 import {MousePointer2,Move,Rotate3D,Scaling,Focus,Grid3X3,Axis3D,Camera,PanelLeft,PanelRight,Copy,Trash2,Eye,EyeOff,Scan,Magnet,Download,Upload,Lock,Unlock} from 'lucide-react'
@@ -21,11 +23,11 @@ return <><h3>{t('Object','객체')} · {o.kind}</h3><small>{o.id}</small>
 <h3>{t('Material','재질')}</h3><input aria-label="Color" type="color" value={o.color} onChange={e=>change(o,{color:e.target.value})}/>
 {(['roughness','metalness','opacity'] as const).map((k,i)=><Num key={k} name={t(k,['거칠기','금속성','불투명도'][i])} value={o[k]} min={0} max={1} on={v=>change(o,{[k]:v})}/>)}</fieldset></>}
 export default function Studio(){
-const [tab,tabTo]=useState('Object')
+const term=useTerm();const [tab,tabTo]=useState('Object')
 const el=useRef<HTMLDivElement>(null),ref=useRef<Stage|null>(null),file=useRef<HTMLInputElement>(null)
 const [stats,report]=useState(''),[left,L]=useState(innerWidth>850),[right,R]=useState(innerWidth>850),[tool,choose]=useState<Tool>('select'),[failed,fail]=useState(false)
 const {project,selection,page}=useEditor(),t=useT(),o=useSelected(),v=project.view
-useEffect(()=>{tabTo(page==='analytics'?'Analysis':page==='mechanical'?'Motion':'Object')},[page])
+useEffect(()=>{tabTo(page==='analytics'?'Analysis':page==='mechanical'?'Motion':page==='industrial'?'Equipment':'Object')},[page])
 const view=(s:string)=>ref.current?.view(s)
 useEffect(()=>{if(!document.createElement('canvas').getContext('webgl2')){fail(true);return}
 const stage=ref.current=new Stage(el.current!,report)
@@ -35,20 +37,21 @@ if(e.ctrlKey&&['z','y','a','d'].includes(k)){e.preventDefault();if(k==='z'||k===
 else if(k==='delete')batch('delete');else if(k==='escape')set({selection:[]});else if(!e.ctrlKey){const cmd:Record<string,string>={f:'focus',home:'all',1:'front',2:'top',3:'side',4:'perspective'};if(cmd[k])stage.view(cmd[k])}}
 window.addEventListener('keydown',key);return()=>{stage.destroy();window.removeEventListener('keydown',key)}},[project.id])
 return <div className="studio">
+{page==='industrial'&&<div className="bar"><Emergency/>{factoryTabs.map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>{R(true);tabTo(i===6?'Analysis':x);if(!i)L(true)}}>{t(x,['공장','설비','생산','컨베이어','자동화','유지보수','분석'][i])}</button>)}</div>}
 {page==='mechanical'&&<div className="bar">{['Create','Assembly','Motion','Physics','Analysis','Experiment'].map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>{if(i===0||i===5){L(true);tabTo(i?'Motion':'Object')}else{R(true);tabTo(x)}}}>{t(x,['생성','조립','운동','물리','분석','실험'][i])}</button>)}</div>}
-<div className="bar"><button title={t('Library','라이브러리')} onClick={()=>L(!left)}><PanelLeft/></button>
+<div className="bar"><button title={t('Library','라이브러리')} onClick={()=>{L(!left);if(innerWidth<=850)R(false)}}><PanelLeft/></button>
 {([['select',MousePointer2,'선택'],['translate',Move,'이동'],['rotate',Rotate3D,'회전'],['scale',Scaling,'크기']] as const).map(([k,I,ko])=><button key={k} className={tool===k?'active':''} title={t(k,ko)} onClick={()=>{choose(k);if(ref.current){ref.current.tool=k;ref.current.sync()}}}><I/></button>)}
 <em/><Undo/><em/>
 <button title="Focus (F)" onClick={()=>view('focus')}><Focus/></button><button title="Frame (Home)" onClick={()=>view('all')}><Scan/></button>
-{([['grid',Grid3X3],['axis',Axis3D],['snap',Magnet]] as const).map(([k,I])=><button key={k} title={k} className={v[k]?'active':''} onClick={()=>camera({[k]:!v[k]})}><I/></button>)}
-<select aria-label="Camera" value="" onChange={e=>view(e.target.value)}><option disabled value="">{v.ortho?'Orthographic':'Perspective'}</option>{['front','top','side','perspective','ortho','reset'].map((x,i)=><option key={x} value={x}>{t(x,['정면','위','측면','원근','직교','초기화'][i])}</option>)}</select>
-<button title="PNG" onClick={()=>view('png')}><Camera/></button><button title="Export JSON" onClick={()=>download(project.name+'.json',JSON.stringify(project,null,2))}><Download/></button><button title="Import JSON" onClick={()=>file.current?.click()}><Upload/></button><input hidden type="file" ref={file} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/>
-<Controls/><span className="grow"/><button title="Inspector" onClick={()=>R(!right)}><PanelRight/></button></div>
+{([['grid',Grid3X3],['axis',Axis3D],['snap',Magnet]] as const).map(([k,I])=><button key={k} title={term(k)} className={v[k]?'active':''} onClick={()=>camera({[k]:!v[k]})}><I/></button>)}
+<select aria-label="Camera" value="" onChange={e=>view(e.target.value)}><option disabled value="">{term(v.ortho?'Orthographic':'Perspective')}</option>{['front','top','side','perspective','ortho','reset'].map((x,i)=><option key={x} value={x}>{t(x,['정면','위','측면','원근','직교','초기화'][i])}</option>)}</select>
+<button title="PNG" onClick={()=>view('png')}><Camera/></button><button title={t('Export JSON','JSON 내보내기')} onClick={()=>download(project.name+'.json',JSON.stringify(project,null,2))}><Download/></button><button title={t('Import JSON','JSON 가져오기')} onClick={()=>file.current?.click()}><Upload/></button><input hidden type="file" ref={file} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/>
+<Controls/><span className="grow"/><button title={t('Inspector','속성')} onClick={()=>{R(!right);if(innerWidth<=850)L(false)}}><PanelRight/></button></div>
 <div className="body">
-{left&&<aside className="library"><h3>{t('Object Library','객체 라이브러리')}</h3>{page==='mechanical'&&<><MechanicalLabs/><MechanicalLibrary/></>}<details open={page==='workspace'}><summary>{t('Basic objects','기본 객체')}</summary><div className="parts">{basic.map((x,i)=><button key={x} onClick={()=>add(x)}>{t(x,['상자','구','원통','원뿔','원환','평면','캡슐'][i])}</button>)}</div></details>
+{left&&<aside className="library"><h3>{t('Object Library','객체 라이브러리')}</h3>{page==='industrial'?<><IndustrialLabs/><IndustrialLibrary/></>:<IndustrialLibrary/>}{page==='mechanical'&&<><MechanicalLabs/><MechanicalLibrary/></>}<details open={page==='workspace'}><summary>{t('Basic objects','기본 객체')}</summary><div className="parts">{basic.map((x,i)=><button key={x} onClick={()=>{add(x);if(innerWidth<=850)L(false)}}>{t(x,['상자','구','원통','원뿔','원환','평면','캡슐'][i])}</button>)}</div></details>
 {page!=='mechanical'&&<details><summary>{t('Mechanical','기계')}</summary><MechanicalLibrary/></details>}<Experiments/><h3>{t('Scene Hierarchy','장면 계층')} · {project.objects.length}</h3>
-<div className="bar">{([['copy',Copy],['delete',Trash2],['hide',EyeOff],['show',Eye]] as const).map(([a,I])=><button key={a} title={a} onClick={()=>batch(a)}><I/></button>)}<button onClick={()=>batch('all')}>{t('All','전체')}</button></div>
+<div className="bar">{([['copy',Copy],['delete',Trash2],['hide',EyeOff],['show',Eye]] as const).map(([a,I])=><button key={a} title={term(a)} onClick={()=>batch(a)}><I/></button>)}<button onClick={()=>batch('all')}>{t('All','전체')}</button></div>
 {project.objects.map(x=><div key={x.id} className={'tree '+(selection.includes(x.id)?'active':'')}><button onClick={e=>select(x.id,e.shiftKey||e.ctrlKey)}>{x.name}</button><button onClick={()=>change(x,{locked:!x.locked})}>{x.locked?<Lock/>:<Unlock/>}</button><button onClick={()=>change(x,{visible:!x.visible})}>{x.visible?<Eye/>:<EyeOff/>}</button></div>)}</aside>}
-<div className="viewport" ref={el}>{failed&&<p>{t('WebGL 2 required','WebGL 2가 필요합니다')}</p>}<div className="hud">{page.toUpperCase()}　/　{tool}　·　{o?.name||'—'}　({selection.length}/{project.objects.length})　{stats}</div></div>
-{right&&<aside className="inspector"><div className="bar">{['Object','Physics','Analysis'].map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>tabTo(x)}>{t(x,['속성','물리','분석'][i])}</button>)}</div>{tab==='Motion'||tab==='Assembly'?<MechanicalPanel assembly={tab==='Assembly'}/>:tab==='Physics'?<PhysicsPanel/>:tab==='Analysis'?<Analysis/>:o?<Inspector key={o.id} o={o}/>:<p>{t('Select an object to edit its properties.','속성을 편집할 객체를 선택하세요.')}</p>}</aside>}
+<div className="viewport" ref={el}>{failed&&<p>{t('WebGL 2 required','WebGL 2가 필요합니다')}</p>}<div className="hud">{page.toUpperCase()}　/　{term(tool)}　·　{o?.name||'—'}　({selection.length}/{project.objects.length})　{stats}</div></div>
+{right&&<aside className="inspector"><div className="bar">{['Object','Physics','Analysis'].map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>tabTo(x)}>{t(x,['속성','물리','분석'][i])}</button>)}</div>{factoryTabs.includes(tab)?<IndustrialPanel tab={tab}/>:tab==='Motion'||tab==='Assembly'?<MechanicalPanel assembly={tab==='Assembly'}/>:tab==='Physics'?<PhysicsPanel/>:tab==='Analysis'?<Analysis/>:o?<Inspector key={o.id} o={o}/>:<p>{t('Select an object to edit its properties.','속성을 편집할 객체를 선택하세요.')}</p>}</aside>}
 </div></div>}

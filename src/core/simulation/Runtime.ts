@@ -1,3 +1,5 @@
+import {Factory} from '../../modules/industrial/Factory'
+import {FactoryView} from '../../modules/industrial/FactoryView'
 import {Motion} from '../../modules/mechanical/Motion'
 import * as T from 'three'
 import {create} from 'zustand'
@@ -9,15 +11,17 @@ let loaded=false
 ready.then(()=>{loaded=true;live.setState({loaded})})
 export let active:Runtime|undefined
 export class Runtime{
+factory=new Factory()
+factoryView:FactoryView
 motion=new Motion()
 physics?:Physics
 tracked="";clock=0;acc=0;last=performance.now();sampleTime=-1;debugTime=-1
 overlay=new T.Group()
 nodes:Map<string,T.Object3D>
 project=get().project
-constructor(scene:T.Scene,nodes:Map<string,T.Object3D>){this.nodes=nodes;scene.add(this.overlay);active=this}
-reset(){this.motion.reset();this.physics?.free();this.physics=undefined;this.clock=this.acc=0;this.sampleTime=this.debugTime=-1;this.clear();live.setState({data:[]})}
-destroy(){this.reset();this.overlay.removeFromParent();if(active===this)active=undefined}
+constructor(scene:T.Scene,nodes:Map<string,T.Object3D>){this.factoryView=new FactoryView(scene);this.nodes=nodes;scene.add(this.overlay);active=this}
+reset(){this.factory=new Factory();this.factoryView.clear();this.motion.reset();this.physics?.free();this.physics=undefined;this.clock=this.acc=0;this.sampleTime=this.debugTime=-1;this.clear();live.setState({data:[]})}
+destroy(){this.reset();this.factoryView.destroy();this.overlay.removeFromParent();if(active===this)active=undefined}
 clear(){for(const n of [...this.overlay.children])dispose(n)}
 ensure(){if(!loaded)return
 const p=get().project
@@ -35,16 +39,16 @@ if(run==='running')this.acc+=elapsed*w.speed
 if(single)this.acc=w.dt
 let count=0
 while(this.acc>=w.dt&&count++<100){
-if(w.enabled)ph.step(w.dt,w.debug.includes('Contacts'))
-this.motion.step(project.objects,w.dt)
+if(w.enabled&&!project.factory.emergency)ph.step(w.dt,w.debug.includes('Contacts'))
+if(!project.factory.emergency)this.motion.step(project.objects,w.dt);this.factory.step(project,w.dt,this.motion)
 this.clock+=w.dt;this.acc-=w.dt}
-this.motion.render(project.objects,this.nodes)
+this.motion.render(project.objects,this.nodes);this.factoryView.render(this.factory,this.nodes)
 if(w.enabled)ph.bodies.forEach((b,k)=>{const n=this.nodes.get(k);if(n){n.position.copy(b.translation());n.quaternion.copy(b.rotation())}})
 if(this.clock-this.sampleTime>=.08||single||this.sampleTime<0){
 this.sampleTime=this.clock
 const o=project.objects.find(x=>x.id===id)
-const sample:Sample={Time:this.clock,...ph.sample(id)}
-if(o)Object.assign(sample,this.motion.sample(o))
+const sample:Sample={Time:this.clock,...(w.enabled&&ph.bodies.size?ph.sample(id):{})}
+if(o)Object.assign(sample,this.motion.sample(o));Object.assign(sample,this.factory.sample(project,id))
 live.setState(s=>({data:[...s.data.slice(-1199),sample]}))}
 if(w.debug.length&&now-this.debugTime>75){this.debugTime=now;this.draw(ph,w.debug)}else if(!w.debug.length&&this.overlay.children.length)this.clear()}
 draw(ph:Physics,flags:string[]){

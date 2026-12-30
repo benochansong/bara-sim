@@ -33,7 +33,7 @@ if(done.has(o.id))return done.get(o.id)!
 if(seen.has(o.id))return {rpm:0,angle:last.angle,torque:0}
 seen.add(o.id)
 const parent=index.get(d.driver),src=parent&&resolve(parent),q=parent?ratio(parent,o):1
-const setpoint=d.running?d.rpm*(d.reverse?-1:1)*Math.min(1,100/Math.max(1,d.load)):0
+const setpoint=d.running&&(o.kind!=='Industrial Motor'||o.equipment.enabled&&!o.equipment.service&&!o.equipment.fault)?d.rpm*(d.reverse?-1:1)*Math.min(1,100/Math.max(1,d.load)):0
 const delta=(Math.abs(setpoint)>Math.abs(last.rpm)?d.accel:d.decel)*dt
 const rpm=src?(d.running?src.rpm*q:0):last.rpm+Math.max(-delta,Math.min(delta,setpoint-last.rpm))
 const s={rpm,angle:last.angle+omega(rpm)*dt,torque:src?src.torque/Math.abs(q):d.torque*d.load/100}
@@ -44,6 +44,7 @@ render(objects:Item[],nodes:Map<string,Object3D>){
 for(const o of objects){const s=this.state.get(o.id),n=nodes.get(o.id);if(!s||!n)continue
 animatePart(n,o,s.angle)
 if(o.kind!=='Pulley')continue
+if(!o.drive.driver||!objects.some(x=>x.id===o.drive.driver)){const b=this.belts.get(o.id);if(b)dispose(b);this.belts.delete(o.id);continue}
 const a=objects.find(x=>x.id===o.drive.driver);if(a?.kind!=='Pulley')continue
 const key=JSON.stringify([a.position,o.position,a.drive.diameter,o.drive.diameter,o.drive.cross])
 let group=this.belts.get(o.id)

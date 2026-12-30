@@ -6,7 +6,7 @@ import {change,useSelected} from '../core/project/actions'
 import {Check,Choice,Num,Vector} from './Fields'
 export function loadScene(objects:Item[]){
 set({run:'ready'});active?.reset()
-edit({objects,world:{...get().project.world,enabled:true,gravityOn:true,gravity:[0,-9.81,0],speed:1}},[objects[0].id])
+edit({objects,factory:{...get().project.factory,emergency:false},world:{...get().project.world,enabled:true,gravityOn:true,gravity:[0,-9.81,0],speed:1}},[objects[0].id])
 setTimeout(()=>document.querySelector<HTMLButtonElement>('[title="Frame (Home)"]')?.click(),50)}
 export function Experiments(){const t=useT()
 return <details><summary>{t('Physics experiments','물리 실험')}</summary>{['Free fall','Collision','Friction','Elastic','Torque'].map((x,i)=><button key={x} onClick={()=>loadScene(experiment(i))}>{t(x,['자유 낙하','충돌','마찰','탄성 충돌','토크'][i])}</button>)}</details>}

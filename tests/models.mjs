@@ -41,4 +41,28 @@ schema.parse(JSON.parse(JSON.stringify({...blank(),objects:pair})))}
 for(let a=0;a<6;a+=.1)for(const four of [true,false]){const {u,b}=linkage(a,2,four);assert(Math.abs(u.distanceTo(b)-2)<1e-6)}
 assert(Math.abs(calc(60,10,1,2,20,40,1)['Power W']-20*Math.PI)<1e-6)
 console.log('Mechanical OK',parts.length)
+const {factoryLab,Factory,effectiveness}=await load('modules/industrial/Factory')
+const {equipment}=await load('modules/industrial/catalog')
+const {industrial}=await load('modules/industrial/models')
+for(const k of equipment)dispose(industrial(make(k)))
+function factoryRun(i,custom=()=>{},seconds=30){
+const p=schema.parse(JSON.parse(JSON.stringify({...blank(),objects:factoryLab(i)}))),f=new Factory(),m=new Motion()
+p.factory.interval=i===0?.25:1.2;p.factory.mixed=true
+custom(p)
+for(let j=0;j<60*seconds;j++){m.step(p.objects,1/60);f.step(p,1/60,m)}
+return {f,p,stats:f.sample(p,p.objects[0].id)}}
+const slow=factoryRun(0,p=>p.objects[1].equipment.speed=.5),fast=factoryRun(0)
+console.log('Conveyor',slow.f.output,fast.f.output)
+assert(fast.f.output>slow.f.output&&slow.f.output>0)
+assert(factoryRun(1).f.output<factoryRun(1,p=>p.objects[3].equipment.cycle=.4).f.output)
+const sorting=factoryRun(2);assert(sorting.f.rejected>0&&sorting.f.rejected<sorting.f.sorted);assert(sorting.f.machines.get(sorting.p.objects.at(-1).id).count>0)
+for(const [sensor,threshold] of [['Weight',1.2],['Photoelectric',.4],['Proximity',0]])assert(factoryRun(2,p=>Object.assign(p.objects[4].equipment,{sensor,threshold})).f.rejected>0)
+const transfer=factoryRun(3,p=>{for(const o of p.objects)o.equipment.inlet=o.equipment.outlet=0},4)
+const states=Array.from(transfer.f.machines.values());assert(Math.abs(states[0].volume-250)<1e-6&&Math.abs(states[2].volume-650)<1e-6);assert.equal(states[3].pressure,250)
+assert.equal(factoryRun(4).f.machines.size,7);assert(factoryRun(4).stats['Downtime s']>21)
+assert.equal(factoryRun(0,p=>p.factory.emergency=true).f.output,0)
+assert.equal(effectiveness(8,2,20,10,1)['OEE %'],30)
+let drive=factoryRun(0,p=>{let motor=make('Industrial Motor');motor.drive.rpm=1450;p.objects.push(motor);p.objects[1].equipment.motor=motor.id})
+assert(drive.f.output>0)
+console.log('Industrial OK',equipment.length,sorting.f.output,states.map(s=>s.volume))
 }finally{await server.close()}
