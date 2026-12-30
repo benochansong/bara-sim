@@ -1,3 +1,4 @@
+import { air, airKinds, sky } from '../../modules/aviation/catalog'
 import { transit, transportKinds, mobility } from '../../modules/transportation/catalog'
 import { safety, safetyKinds, training } from '../../modules/safety/catalog'
 import { building, buildingKinds, climate } from '../../modules/building/catalog'
@@ -18,6 +19,7 @@ export const kinds = [
   ...robotKinds,
   ...buildingKinds,
   ...safetyKinds,
+  ...airKinds,
   ...transportKinds,
 ] as const
 export const n = z.number().min(-1e6).max(1e6),
@@ -86,6 +88,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
+  air: air.optional(),
   transit: transit.optional(),
   safety: safety.optional(),
   building: building.optional(),
@@ -128,6 +131,7 @@ export const schema = z
     name: z.string().trim().min(1).max(80),
     date: z.number(),
     control: control.prefault({}),
+    sky: sky.prefault({}),
     mobility: mobility.prefault({}),
     training: training.prefault({}),
     climate: climate.prefault({}),

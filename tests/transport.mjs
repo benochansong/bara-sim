@@ -47,20 +47,23 @@ try {
       if (i === 10) assert([...e.states.values()].filter((x) => x.phase === 'Charging').length <= 1)
     }
     const s = [...e.states.values()]
-    for(const x of s){
+    for (const x of s) {
       assert(!x.fault)
-      assert(x.d.energy>=0 && x.d.energy<=x.c.capacity*x.c.health)
-      if(i!==10)assert(x.d.travel>0)
-      if(i===2)assert(x.d.recovered>0)
-      if(i>=3&&i<=6)assert.equal(x.phase,'Arrived')
-      if(i===7)assert(x.d.travel<31&&Math.abs(x.d.v)<0.1)
-      if(i===8)assert.equal(x.phase,'Parked')
-      if(i===10)assert.equal(x.phase,'Charged')
+      assert(x.d.energy >= 0 && x.d.energy <= x.c.capacity * x.c.health)
+      if (i !== 10) assert(x.d.travel > 0)
+      if (i === 2) assert(x.d.recovered > 0)
+      if (i >= 3 && i <= 6) assert.equal(x.phase, 'Arrived')
+      if (i === 7) assert(x.d.travel < 31 && Math.abs(x.d.v) < 0.1)
+      if (i === 8) assert.equal(x.phase, 'Parked')
+      if (i === 10) assert.equal(x.phase, 'Charged')
     }
-    const done=e.jobs.filter(j=>j.status==='Done')
-    if(i>=9&&i!==10)assert(done.length>0)
-    assert.equal(new Set(e.jobs.map(j=>j.id)).size,e.jobs.length)
-    near(e.sample('')['Revenue ≈'],done.reduce((n,j)=>n+j.fare,0))
+    const done = e.jobs.filter((j) => j.status === 'Done')
+    if (i >= 9 && i !== 10) assert(done.length > 0)
+    assert.equal(new Set(e.jobs.map((j) => j.id)).size, e.jobs.length)
+    near(
+      e.sample('')['Revenue ≈'],
+      done.reduce((n, j) => n + j.fare, 0),
+    )
     console.log(
       i,
       s.map((x) => x.fault || x.phase + ' ' + x.d.travel.toFixed(0)),

@@ -334,6 +334,31 @@ try {
         await title('Save')
         await wait(350)
       },
+      aviation: async ({ p, title, click, wait }) => {
+        await title('AVIATION')
+        await click('Lift and Cruise eVTOL')
+        await click('Flight')
+        await title('Run')
+        await p
+          .locator('.inspector')
+          .getByRole('heading', { name: /Takeoff|Climb/ })
+          .first()
+          .waitFor()
+        await wait(400)
+        await title('Pause')
+        await click('Analysis')
+        for (const k of ['JSON', 'Export CSV']) {
+          const ev = p.waitForEvent('download')
+          await p.locator('.inspector').getByText(k, { exact: true }).click()
+          await ev
+        }
+        await title('Stop')
+        await click('Robotaxi and UAM Integration')
+        await click('UAM')
+        await title('Save')
+        await title('Run')
+        await wait(500)
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

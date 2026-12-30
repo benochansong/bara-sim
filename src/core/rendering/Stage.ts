@@ -1,3 +1,4 @@
+import { aviationModel, track } from '../../modules/aviation/view'
 import { transportModel, follow } from '../../modules/transportation/view'
 import { safetyModel } from '../../modules/safety/view'
 import { buildingModel } from '../../modules/building/view'
@@ -221,6 +222,7 @@ export class Stage {
       let n = this.nodes.get(o.id)
       if (
         !n ||
+        this.previous.get(o.id)?.air !== o.air ||
         this.previous.get(o.id)?.transit !== o.transit ||
         (o.transit?.road &&
           [o.transit.road.from, o.transit.road.to].some(
@@ -237,19 +239,21 @@ export class Stage {
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = o.transit
-          ? transportModel(o, next)
-          : o.safety
-            ? safetyModel(o)
-            : o.building
-              ? buildingModel(o)
-              : o.robot
-                ? robotModel(o)
-                : component(o)
-                  ? electricModel(o)
-                  : isPart(o)
-                    ? fluidModel(o, next)
-                    : build(o)
+        n = o.air
+          ? aviationModel(o)
+          : o.transit
+            ? transportModel(o, next)
+            : o.safety
+              ? safetyModel(o)
+              : o.building
+                ? buildingModel(o)
+                : o.robot
+                  ? robotModel(o)
+                  : component(o)
+                    ? electricModel(o)
+                    : isPart(o)
+                      ? fluidModel(o, next)
+                      : build(o)
         n.userData.id = o.id
         this.nodes.set(o.id, n)
         this.scene.add(n)
@@ -320,6 +324,14 @@ export class Stage {
     this.orbit.update()
     this.runtime.tick()
     const { page, project, run } = get()
+    if (page === 'aviation' && run !== 'ready')
+      track(
+        this.cam,
+        this.orbit.target,
+        project,
+        this.runtime.aviation.states.get(get().selection.at(-1) ?? '') ??
+          this.runtime.aviation.states.values().next().value,
+      )
     if (page === 'transport' && run !== 'ready')
       follow(
         this.cam,

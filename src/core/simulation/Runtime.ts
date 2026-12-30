@@ -1,3 +1,4 @@
+import { AviationEngine } from '../../modules/aviation/engine'
 import { TransportEngine } from '../../modules/transportation/engine'
 import { SafetyEngine } from '../../modules/safety/engine'
 import { BuildingEngine } from '../../modules/building/engine'
@@ -22,6 +23,7 @@ ready.then(() => {
 })
 export let active: Runtime | undefined
 export class Runtime {
+  aviation = new AviationEngine()
   transport = new TransportEngine()
   safety = new SafetyEngine()
   building = new BuildingEngine()
@@ -48,6 +50,7 @@ export class Runtime {
     active = this
   }
   reset() {
+    this.aviation = new AviationEngine()
     this.transport = new TransportEngine()
     this.safety = new SafetyEngine()
     this.building.restore(this.project.objects, this.nodes)
@@ -126,6 +129,7 @@ export class Runtime {
         this.robot.step(design, w.dt, this)
         this.building.step(design, w.dt, this)
         this.transport.step(design, w.dt, this)
+        this.aviation.step(design, w.dt, this)
       }
       this.clock += w.dt
       this.acc -= w.dt
@@ -146,6 +150,7 @@ export class Runtime {
     this.building.render(project, this.nodes)
     this.safety.render(project, this.nodes)
     this.transport.render(project, this.nodes)
+    this.aviation.render(project, this.nodes)
     if (w.enabled)
       ph.bodies.forEach((b, k) => {
         const n = this.nodes.get(k)
@@ -165,6 +170,7 @@ export class Runtime {
         this.fluid.sample(id),
         this.robot.sample(id),
         this.transport.sample(id),
+        this.aviation.sample(id),
         this.safety.sample(project),
         this.building.sample(id),
         this.electrical.sample(id),
