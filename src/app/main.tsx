@@ -7,7 +7,7 @@ import {get,set,useEditor,useT,go,language,history,openProject,save,edit} from '
 import {blank} from '../core/project/model'
 import {Home,Info,Recent} from '../components/Home'
 import '../styles/app.css'
-const Workspace=lazy(()=>import('../components/Workspace'))
+const Workspace=lazy(()=>import('../components/Studio'))
 function Language(){const {ko}=useEditor();return <label className="row"><Globe/><select aria-label="Language" value={ko?'ko':'en'} onChange={e=>language(e.target.value==='ko')}><option value="en">EN</option><option value="ko">한국어</option></select></label>}
 export function Undo(){const s=useEditor(),t=useT();return <><button title={t('Undo','실행 취소')} disabled={!s.past.length} onClick={()=>history()}><Undo2/></button><button title={t('Redo','다시 실행')} disabled={!s.future.length} onClick={()=>history(true)}><Redo2/></button></>}
 function App(){
