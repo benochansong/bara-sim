@@ -118,6 +118,7 @@ export function initial(o: Item, c: Plane, p: Project) {
     spin: 0,
     power: 0,
     temp: c.tempC,
+    prepared:false,
     done: false,
     depart: 0,
     arrival: 0,
@@ -226,6 +227,7 @@ export class AviationEngine {
         free(s)
         continue
       }
+      if(s.phase==='Parked'&&route&&c.precharge&&!s.prepared)phase(s,'Charging')
       if (s.phase === 'Parked') {
         if (this.time < c.departS || (c.inbound && ground?.status !== 'Done')) continue
         if (c.mode === 'Charge') {
@@ -301,7 +303,7 @@ export class AviationEngine {
           h = ports.get(id),
           n = busy.get(id) ?? 0
         if (s.energy >= s.plan.usable - 1e-8) {
-          phase(s, 'Complete')
+          if(!s.done&&route&&c.precharge){s.prepared=true;phase(s,'Parked')}else phase(s,'Complete')
           continue
         }
         if (

@@ -45,8 +45,8 @@ export class EnergyEngine {
     const data = {
       EV: t.grid,
       Aviation: a.grid + a.terminal,
-      Building: rt.building.summary['Facility kW'] ?? 0,
-      Factory: (Math.max(0, f - this.factoryKWh) * 3600) / dt,
+      Building: (rt.building.summary['Facility kW'] ?? 0)+(rt.unified?.pumpKW??0),
+      Factory: (Math.max(0, f - this.factoryKWh) * 3600) / dt+(rt.unified?.robotKW??0),
     }
     this.factoryKWh = f
     const coupled = p.objects.some((o) => o.power?.role === 'Load' && o.power.source !== 'Profile')

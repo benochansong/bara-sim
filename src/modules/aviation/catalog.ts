@@ -101,6 +101,7 @@ export const aircraft = z.object({
   packKWh: n(120, 0.1),
   packWhKg: n(240, 1),
   voltage: n(800, 1),
+  precharge:flag,
   soc: n(90, 0, 100),
   health: n(1, 0.01, 1),
   reserve: n(15, 0, 100),

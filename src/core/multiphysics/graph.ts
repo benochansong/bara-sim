@@ -33,7 +33,7 @@ export function ports(o:Item){
  if(d==='Electrical'){out('voltage','V');out('current','A')}
  if(d==='Mechanical'){out('rpm','RPM');out('torque','Nm');command()}
  if(d==='Industrial'){out('running','bit');command()}
- if(d==='Fluid'){out('flow','L/s');out('pressure','kPa');command()}
+ if(d==='Fluid'){out('flow','L/s');out('massFlow','kg/s');out('pressure','kPa');command()}
  if(d==='Building'){out('power','kW');if(o.kind.includes('Room'))out('temperature','°C');if(o.kind.includes('Chiller')||o.kind==='CRAC Unit')input('cooling','W','',false);command()}
  if(d==='Safety')out('alarm','bit')
  if(d==='Robotics'){out('complete','bit');command()}

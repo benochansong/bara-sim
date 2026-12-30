@@ -1,5 +1,5 @@
 import {
-  Home,
+  Network, Home,
   Box,
   Cog,
   Factory,
@@ -27,6 +27,7 @@ export const icons = {
   transport: Car,
   aviation: Plane,
   energy: Leaf,
+  multiphysics:Network,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -58,6 +59,7 @@ export const names = [
   '교통',
   '항공 및 UAM',
   '에너지 시스템',
+  '통합 다중물리',
   '분석',
   '설정',
 ]
@@ -111,5 +113,6 @@ export const available: Page[] = [
   'building',
   'robotics',
   'electrical',
+  'multiphysics',
   'analytics',
 ]

@@ -1,3 +1,6 @@
+import {Session} from '../multiphysics/session'
+import {paint} from '../multiphysics/models'
+import {schema} from '../project/model'
 import { AviationEngine } from '../../modules/aviation/engine'
 import { EnergyEngine } from '../../modules/energy/engine'
 import { TransportEngine } from '../../modules/transportation/engine'
@@ -24,6 +27,9 @@ ready.then(() => {
 })
 export let active: Runtime | undefined
 export class Runtime {
+  unified?:Session
+  failure=''
+  stopped?:Session
   aviation = new AviationEngine()
   energy = new EnergyEngine()
   transport = new TransportEngine()
@@ -52,6 +58,8 @@ export class Runtime {
     active = this
   }
   reset() {
+    if(this.unified){this.unified.change('Stopped');this.stopped=this.unified}
+    this.unified=undefined;this.failure=''
     this.aviation = new AviationEngine()
     this.energy = new EnergyEngine()
     this.transport = new TransportEngine()
@@ -74,6 +82,7 @@ export class Runtime {
   }
   destroy() {
     this.reset()
+    this.stopped=undefined
     this.factoryView.destroy()
     this.overlay.removeFromParent()
     if (active === this) active = undefined
@@ -111,12 +120,37 @@ export class Runtime {
       renderFluid(this.fluid, this.nodes, project.objects, project.fluid, 0, true)
       return
     }
-    const ph = this.ensure()
+    const enabled=project.system.enabled&&(project.objects.some(o=>o.coupled)||project.system.links.length>0||get().page==='multiphysics')
+    if(this.failure){if(run==='running')set({run:'paused'});return}
+    let ph:Physics|undefined
+    try{
+      if(enabled&&!this.unified&&loaded){schema.parse(project);this.unified=new Session(project,this)}
+      ph=this.ensure()
+    }catch(err){this.failure=String(err);set({run:'paused'});live.setState({data:[]});return}
     if (!ph) return
+    const u=this.unified
+    if(u){
+      if(u.failed||u.status==='Completed'){if(run==='running')set({run:'paused'});return}
+      if(u.p.objects!==project.objects||u.p.system!==project.system){
+        this.failure='Design changed · Stop and Run';set({run:'paused'});live.setState({data:[...live.getState().data]});return
+      }
+      if(run==='running'){u.replay=-1;u.wall+=elapsed}
+      u.change(run==='running'?'Running':'Paused')
+    }
     if (run === 'running') this.acc = Math.min(this.acc + elapsed * w.speed, w.dt * 100)
     if (single) this.acc = w.dt
     let count = 0
     while ((single || run === 'running') && this.acc >= w.dt && count++ < 100) {
+      if(u){
+        const dt=project.system.variable&&!single?Math.min(.05,this.acc):w.dt
+        const ok=u.advance(dt)
+        if(ok){this.clock+=dt;this.acc=Math.max(0,this.acc-dt)}
+        if(!ok||u.status==='Completed'){
+          set({run:'paused',...(u.faultId?{selection:[u.faultId]}:{})})
+          live.setState({data:[...live.getState().data]});break
+        }
+        continue
+      }
       this.safety.step(project, w.dt, this)
       const freeze = this.safety.latched
       const design = this.electrical.run(
@@ -140,7 +174,7 @@ export class Runtime {
     }
     displayElectrical(project.objects, this.nodes, this.electrical, false)
     if (
-      !this.electrical.last &&
+      !u && !this.electrical.last &&
       run === 'paused' &&
       (this.fluid.last !== project.objects || this.fluid.config !== project.fluid)
     ) {
@@ -164,6 +198,7 @@ export class Runtime {
           n.quaternion.copy(b.rotation())
         }
       })
+    if(u)paint(u,this.nodes)
     if (this.clock - this.sampleTime >= 0.08 || single || this.sampleTime < 0) {
       this.sampleTime = this.clock
       const o = project.objects.find((x) => x.id === id)
@@ -181,6 +216,7 @@ export class Runtime {
         this.building.sample(id),
         this.electrical.sample(id),
       )
+      if(u){u.sample();Object.assign(sample,u.metrics)}
       if (this.fluid.error) {
         live.setState({ data: [] })
         return

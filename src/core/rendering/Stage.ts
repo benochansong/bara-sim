@@ -1,4 +1,5 @@
 import { aviationModel, track } from '../../modules/aviation/view'
+import {coupledModel} from '../multiphysics/models'
 import { energyModel } from '../../modules/energy/view'
 import { transportModel, follow } from '../../modules/transportation/view'
 import { safetyModel } from '../../modules/safety/view'
@@ -224,6 +225,7 @@ export class Stage {
       if (
         !n ||
         this.previous.get(o.id)?.air !== o.air ||
+        this.previous.get(o.id)?.coupled!==o.coupled||
         this.previous.get(o.id)?.power !== o.power ||
         this.previous.get(o.id)?.transit !== o.transit ||
         (o.transit?.road &&
@@ -241,7 +243,7 @@ export class Stage {
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = o.power
+        n = o.coupled?coupledModel(o):o.power
           ? energyModel(o)
           : o.air
             ? aviationModel(o)

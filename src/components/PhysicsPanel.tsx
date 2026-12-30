@@ -59,7 +59,7 @@ export function Controls() {
         value={w.speed}
         onChange={(e) => edit({ world: { ...w, speed: +e.target.value } })}
       >
-        {[0.25, 0.5, 1, 2, 4].map((v) => (
+        {[...new Set([0.1,0.25,0.5,1,2,4,5,10,100,w.speed])].map((v) => (
           <option key={v} value={v}>
             {v}×
           </option>
