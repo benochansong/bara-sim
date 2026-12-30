@@ -17,6 +17,7 @@ try {
     { component, link } = await core('schema'),
     { make } = await server.ssrLoadModule('/src/core/project/model.ts')
   near(convert(1, 'kWh', 'J'), 3600000)
+  near(convert(1, 'MW', 'W'), 1e6)
   near(convert(60, 'RPM', 'rad/s'), 2 * Math.PI)
   near(convert(0, '°C', 'K'), 273.15)
   near(absolute(100, 101325), 101425)

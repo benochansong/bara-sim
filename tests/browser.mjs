@@ -474,6 +474,44 @@ try {
         assert.ok(await p.locator('.numerical').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      fem: async ({ p, title, click, wait }) => {
+        await title('FEM')
+        const select = (i) => p.locator('[aria-label="FEM preset"]').selectOption(String(i)),
+          solve = async () => {
+            await click('Solve')
+            await p.getByText('100%', { exact: true }).waitFor()
+          }
+        await solve()
+        await click('Max σ')
+        await title('Save')
+        for (const k of ['JSON', 'CSV', 'Print HTML']) {
+          const download = p.waitForEvent('download')
+          await click(k)
+          await download
+        }
+        await select(4)
+        await solve()
+        await click('Max u')
+        await select(10)
+        await click('Mesh')
+        await p.locator('input[aria-label=n]').fill('6')
+        await title('Run')
+        await title('Stop')
+        await p.getByText('CANCELLED', { exact: true }).waitFor()
+        await select(20)
+        await solve()
+        await p.getByText('Design study', { exact: true }).waitFor()
+        await select(8)
+        await solve()
+        await p.locator('.fScene canvas').click()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('해석 결과').waitFor()
+        await p.setViewportSize({ width: 390, height: 820 })
+        await wait(300)
+        assert.ok(await p.locator('.fem').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await wait(300)
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

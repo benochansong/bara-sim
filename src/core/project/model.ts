@@ -1,3 +1,4 @@
+import { config as femConfig } from '../fem/model'
 import { notebook } from '../numerical/catalog'
 import { component, system, roles } from '../multiphysics/schema'
 import { air, airKinds, sky } from '../../modules/aviation/catalog'
@@ -139,6 +140,7 @@ export const schema = z
     date: z.number(),
     control: control.prefault({}),
     sky: sky.prefault({}),
+    fem: femConfig.prefault({}),
     numerical: notebook.prefault({}),
     system: system.prefault({}),
     grid: grid.prefault({}),

@@ -35,7 +35,7 @@ export const units: Record<string, Def> = {
   Ω: ['resistance', 1],
   W: ['power', 1],
   kW: ['power', 1000],
-  MW: ['power', 1],
+  MW: ['power', 1e6],
   var: ['reactive', 1],
   J: ['energy', 1],
   kJ: ['energy', 1000],

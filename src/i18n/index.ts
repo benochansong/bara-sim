@@ -1,6 +1,7 @@
 import {
   Network,
   Sigma,
+  Boxes,
   Home,
   Box,
   Cog,
@@ -31,6 +32,7 @@ export const icons = {
   energy: Leaf,
   multiphysics: Network,
   numerical: Sigma,
+  fem: Boxes,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -64,6 +66,7 @@ export const names = [
   '에너지 시스템',
   '통합 다중물리',
   '수치해석',
+  '유한요소해석',
   '분석',
   '설정',
 ]
@@ -119,5 +122,6 @@ export const available: Page[] = [
   'electrical',
   'multiphysics',
   'numerical',
+  'fem',
   'analytics',
 ]

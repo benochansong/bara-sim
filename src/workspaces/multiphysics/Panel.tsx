@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { edit, set, get, useEditor, useT } from '../../stores/editor'
+import { transfer } from '../../core/fem/transfer'
+import { go, edit, set, get, useEditor, useT } from '../../stores/editor'
 import { active, live } from '../../core/simulation/Runtime'
 import { change, useSelected, download, select } from '../../core/project/actions'
 import { type Project, type Item } from '../../core/project/model'
@@ -555,6 +556,21 @@ export function Panel({ tab }: { tab: string }) {
       )}
       {tab === 'Coupling' && (
         <>
+          {u &&
+            Array.from(u.kernel.bus.data)
+              .filter(([, r]) => ['ΔPa', 'N', '°C'].includes(r.unit))
+              .map(([key, r]) => (
+                <button
+                  key={key}
+                  onClick={() => {
+                    edit({ fem: transfer(r) })
+                    go('fem')
+                  }}
+                >
+                  FEM · {key.slice(-14)} · {r.value.toPrecision(4)} {r.unit} →{' '}
+                  {r.unit === 'N' ? 'Bar +X' : r.unit === '°C' ? 'Fixed bar · 20°C' : 'Block −X'}
+                </button>
+              ))}
           {net.sorted.map((x) => (
             <div key={x.id}>
               <button onClick={() => select(x.id)}>{x.name}</button>

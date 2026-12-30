@@ -1,5 +1,7 @@
 # BARA SIM
 
+[STEP 16 · Finite Element Analysis](docs/STEP16/FEM_ENGINE.md)
+
 [STEP 15 · Numerical Analysis](docs/STEP15/NUMERICAL_ENGINE.md)
 
 [STEP 14 · Multiphysics](docs/STEP14/SYSTEM_ARCHITECTURE.md)
