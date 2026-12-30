@@ -4,7 +4,7 @@ import { poisson } from './projection'
 export const flux = (a: number, b: number, speed: number, central = false) =>
   speed * (central ? (a + b) / 2 : speed >= 0 ? a : b)
 export const cfl = (u: number, h: number, dt: number) => (Math.abs(u) * dt) / h
-export function flow(c: Config) {
+export function flow(c: Config, verticalSource?: (north: number, south: number) => number) {
   const g = domain(c),
     { cells, mask, s, N, dx, dy, inlet, outlet, lid, U } = g,
     { rho, mu, depth, ny } = c,
@@ -107,7 +107,8 @@ export function flow(c: Config) {
           dt *
             (nu * ((e + w - 2 * z) / dx ** 2 + (north + south - 2 * z) / dy ** 2) -
               adv +
-              vf[k] -
+              vf[k] +
+              (verticalSource?.(k, k - s) ?? 0) -
               c.gravity)
       }
     }

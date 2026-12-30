@@ -1,5 +1,9 @@
 # BARA SIM
 
+[STEP 14–18 개발 및 검증 보고서](docs/STEP14-18.ko.md)
+
+[STEP 18 · Heat Transfer Foundation](docs/STEP18/HEAT_TRANSFER.md)
+
 [STEP 17 · Computational Fluid Dynamics](docs/STEP17/CFD_ENGINE.md)
 
 [STEP 16 · Finite Element Analysis](docs/STEP16/FEM_ENGINE.md)

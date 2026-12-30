@@ -32,6 +32,7 @@ import {
 import { blank } from '../core/project/model'
 import { Home, Info, Recent } from '../components/Home'
 import '../styles/app.css'
+const Thermal = lazy(() => import('../workspaces/thermal/Workspace'))
 const CFD = lazy(() => import('../workspaces/cfd/Workspace'))
 const FEM = lazy(() => import('../workspaces/fem/Workspace'))
 const Numerical = lazy(() => import('../workspaces/numerical/Workspace'))
@@ -134,7 +135,13 @@ function App() {
         </button>
         <button
           title={t('Pause', '일시정지')}
-          disabled={page === 'cfd' || page === 'fem' || page === 'numerical' || run !== 'running'}
+          disabled={
+            page === 'thermal' ||
+            page === 'cfd' ||
+            page === 'fem' ||
+            page === 'numerical' ||
+            run !== 'running'
+          }
           onClick={() => set({ run: 'paused' })}
         >
           <Pause fill="currentColor" />
@@ -177,7 +184,9 @@ function App() {
         </nav>
         {studio ? (
           <Suspense fallback={<main>…</main>}>
-            {page === 'cfd' ? (
+            {page === 'thermal' ? (
+              <Thermal key={project.id} />
+            ) : page === 'cfd' ? (
               <CFD key={project.id} />
             ) : page === 'fem' ? (
               <FEM key={project.id} />

@@ -3,6 +3,7 @@ import {
   Sigma,
   Boxes,
   Wind,
+  Thermometer,
   Home,
   Box,
   Cog,
@@ -35,6 +36,7 @@ export const icons = {
   numerical: Sigma,
   fem: Boxes,
   cfd: Wind,
+  thermal: Thermometer,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -70,6 +72,7 @@ export const names = [
   '수치해석',
   '유한요소해석',
   '전산유체역학',
+  '열전달',
   '분석',
   '설정',
 ]
@@ -127,5 +130,6 @@ export const available: Page[] = [
   'numerical',
   'fem',
   'cfd',
+  'thermal',
   'analytics',
 ]

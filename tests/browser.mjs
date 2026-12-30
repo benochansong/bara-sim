@@ -548,6 +548,37 @@ try {
         await p.setViewportSize({ width: 1440, height: 940 })
         await wait(300)
       },
+      thermal: async ({ p, title, click, wait }) => {
+        await title('THERMAL')
+        const run = async () => {
+          await click('Solve heat')
+          await p.getByText('100%', { exact: true }).waitFor()
+        }
+        await run()
+        await title('Save')
+        for (const k of ['CSV', 'JSON']) {
+          const ev = p.waitForEvent('download')
+          await click(k)
+          await ev
+        }
+        for (const name of ['Layered wall', 'Cooling', 'Heat exchanger', 'Conduction']) {
+          await click(name)
+          await run()
+        }
+        await click('Mean ΔT → FEM')
+        await click('Solve')
+        await p.getByText('100%', { exact: true }).waitFor()
+        await title('THERMAL')
+        await click('Natural convection')
+        await run()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('열수지').waitFor()
+        await p.setViewportSize({ width: 390, height: 820 })
+        await wait(200)
+        assert.ok(await p.locator('.thermal').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await wait(200)
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')
