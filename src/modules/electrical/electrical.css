@@ -1,0 +1,125 @@
+.canvases {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.canvases .viewport {
+  min-height: 0;
+}
+.schema {
+  display: flex;
+  flex: 1.15;
+  min-height: 0;
+  flex-direction: column;
+  border-bottom: 1px solid #3c607f;
+  background: #0b1521;
+  color: #c4d7e9;
+}
+.schema > svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  user-select: none;
+  touch-action: none;
+  font-size: 13px;
+}
+.electric [role='alert'],
+input.bad {
+  color: #ff8966;
+  border-color: #ff8966;
+}
+.meter {
+  font:
+    14px/1.9 Consolas,
+    monospace;
+  padding: 10px;
+  background: #09121e;
+  color: #57dfbd;
+  border: 1px solid #275065;
+}
+.ladder,
+.hmi {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  position: relative;
+}
+.rung {
+  border-inline: 3px solid #50637c;
+  background: #142036;
+  padding: 8px;
+  margin: 7px 0;
+}
+.rung.hot {
+  border-color: #40daa2;
+}
+.hot .logic {
+  color: #6decb6;
+}
+.rung input,
+.rung select {
+  min-width: 55px;
+  flex: 1;
+  width: 0;
+  margin: 1px;
+}
+.logic {
+  padding: 10px 3px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    13px/1.6 Consolas,
+    monospace;
+  overflow: auto;
+}
+.hmi {
+  background: radial-gradient(#2b415d 1px, transparent 1px) 0 0/16px 16px;
+}
+.hmi > div {
+  position: absolute;
+  display: grid;
+  align-items: center;
+  padding: 6px;
+  background: #142135;
+  border: 1px solid #344961;
+  border-radius: 5px;
+  overflow: auto;
+}
+.hmi small {
+  color: #b8cce1;
+}
+.hmi b {
+  font:
+    16px Consolas,
+    monospace;
+}
+.hmi progress {
+  width: 100%;
+  accent-color: currentColor;
+}
+.hmi button {
+  background: #203952;
+  color: inherit;
+}
+.dial {
+  width: 50px;
+  border-radius: 50px 50px 0 0;
+  border: 2px solid currentColor;
+  text-align: center;
+}
+.dial b {
+  display: block;
+  transform-origin: bottom center;
+}
+.electric .spread {
+  margin: 4px 0;
+}
+.electric small {
+  line-height: 1.5;
+  display: block;
+  margin: 10px 0;
+}

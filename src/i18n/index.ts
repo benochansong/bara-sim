@@ -104,5 +104,6 @@ export const available: Page[] = [
   'mechanical',
   'industrial',
   'fluid',
+  'electrical',
   'analytics',
 ]

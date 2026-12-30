@@ -1,3 +1,5 @@
+import { component } from '../../modules/electrical/circuit'
+import { electricModel } from '../../modules/electrical/view'
 import { model as fluidModel } from '../../modules/fluid/view'
 import { isPart } from '../../modules/fluid/design'
 import { display } from '../../modules/industrial/models'
@@ -213,12 +215,13 @@ export class Stage {
         !n ||
         (o.line && fluidChanged) ||
         this.previous.get(o.id)?.kind !== o.kind ||
+        this.previous.get(o.id)?.electric?.door !== o.electric?.door ||
         this.previous.get(o.id)?.drive !== o.drive ||
         this.previous.get(o.id)?.equipment !== o.equipment ||
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = isPart(o) ? fluidModel(o, next) : build(o)
+        n = component(o) ? electricModel(o) : isPart(o) ? fluidModel(o, next) : build(o)
         n.userData.id = o.id
         this.nodes.set(o.id, n)
         this.scene.add(n)

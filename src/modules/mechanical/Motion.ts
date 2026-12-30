@@ -105,7 +105,12 @@ export class Motion {
       return s
     }
     for (const o of objects)
-      if (includes(parts, o.kind) || String(o.kind) === 'Industrial Motor') resolve(o)
+      if (
+        includes(parts, o.kind) ||
+        String(o.kind) === 'Industrial Motor' ||
+        o.kind === 'Electric Motor'
+      )
+        resolve(o)
     this.state = done
   }
   render(objects: Item[], nodes: Map<string, Object3D>) {

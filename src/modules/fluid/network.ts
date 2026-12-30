@@ -122,7 +122,12 @@ export function evaluate(
   const regulating =
     (ap.automatic || a.kind === 'Pressure Regulator' || a.kind === 'Pressure Reducing Valve') &&
     has(valves, a.kind)
-  const u = regulating && ap.fault !== 'Valve failure' ? 1 : opening(a, pin, pout),
+  const u =
+      has(valves, a.kind) && !a.equipment.enabled
+        ? 0
+        : regulating && ap.fault !== 'Valve failure'
+          ? 1
+          : opening(a, pin, pout),
     cylinder = isCylinder(a),
     retract = dir === 'Retract',
     A = cylinder ? effective(ap, retract) : 0

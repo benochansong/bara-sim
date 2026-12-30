@@ -1,4 +1,8 @@
 import { label } from '../i18n'
+import { ElectricalLibrary, ElectricalPanel, Safety } from '../modules/electrical/Panel'
+import { electricalTabs, useWord } from '../modules/electrical/ui'
+import { HMI, PLCEditor } from '../modules/electrical/Control'
+import { Schematic } from '../modules/electrical/Schematic'
 import { FluidLibrary, FluidPanel, fluidTabs } from '../modules/fluid/Panel'
 import { useTerm } from '../i18n/terms'
 import {
@@ -114,6 +118,8 @@ function Inspector({ o }: { o: Item }) {
 }
 export default function Studio() {
   const term = useTerm()
+  const [layout, layoutTo] = useState('Split'),
+    word = useWord()
   const [tab, tabTo] = useState('Object')
   const el = useRef<HTMLDivElement>(null),
     ref = useRef<Stage | null>(null),
@@ -129,15 +135,17 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'fluid'
-        ? 'Piping'
-        : page === 'analytics'
-          ? 'Analysis'
-          : page === 'mechanical'
-            ? 'Motion'
-            : page === 'industrial'
-              ? 'Equipment'
-              : 'Object',
+      page === 'electrical'
+        ? 'Circuit'
+        : page === 'fluid'
+          ? 'Piping'
+          : page === 'analytics'
+            ? 'Analysis'
+            : page === 'mechanical'
+              ? 'Motion'
+              : page === 'industrial'
+                ? 'Equipment'
+                : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -178,6 +186,35 @@ export default function Studio() {
   }, [project.id])
   return (
     <div className="studio">
+      {page === 'electrical' && (
+        <div className="bar">
+          <Safety />
+          {electricalTabs.map((x) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                if (innerWidth > 850) {
+                  R(true)
+                  if (x === 'Experiment') L(true)
+                } else {
+                  L(x === 'Experiment')
+                  R(x !== 'Experiment' && x !== 'PLC' && x !== 'Automation')
+                }
+                if (layout === '3D') layoutTo('Split')
+              }}
+            >
+              {word(x)}
+            </button>
+          ))}
+          <select aria-label="Layout" value={layout} onChange={(e) => layoutTo(e.target.value)}>
+            <option value="Split">{t('Split', '분할')}</option>
+            <option value="Editor">{t('Editor', '편집기')}</option>
+            <option>3D</option>
+          </select>
+        </div>
+      )}
       {page === 'fluid' && (
         <div className="bar">
           {fluidTabs.map((x, i) => (
@@ -356,6 +393,7 @@ export default function Studio() {
             }}
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
+            {page === 'electrical' && <ElectricalLibrary tab={tab} />}
             {page === 'fluid' && <FluidLibrary tab={tab} />}
             {page === 'industrial' ? (
               <>
@@ -394,8 +432,12 @@ export default function Studio() {
             <Experiments />
             {page === 'workspace' && <IndustrialLibrary />}
             <h3>
-              {page === 'fluid' ? t('Fluid network', '배관망') : t('Scene Hierarchy', '장면 계층')} ·{' '}
-              {project.objects.length}
+              {page === 'electrical'
+                ? t('Circuit hierarchy', '회로 계층')
+                : page === 'fluid'
+                  ? t('Fluid network', '배관망')
+                  : t('Scene Hierarchy', '장면 계층')}{' '}
+              · {project.objects.length}
             </h3>
             <div className="bar">
               {(
@@ -425,11 +467,20 @@ export default function Studio() {
             ))}
           </aside>
         )}
-        <div className="viewport" ref={el}>
-          {failed && <p>{t('WebGL 2 required', 'WebGL 2가 필요합니다')}</p>}
-          <div className="hud">
-            {label(page, t)}　/　{term(tool)}　·　{o?.name || '—'}　({selection.length}/
-            {project.objects.length})　{stats}
+        <div className="canvases">
+          {page === 'electrical' &&
+            layout !== '3D' &&
+            (tab === 'PLC' ? <PLCEditor /> : tab === 'Automation' ? <HMI /> : <Schematic />)}
+          <div
+            className="viewport"
+            style={{ display: page === 'electrical' && layout === 'Editor' ? 'none' : undefined }}
+            ref={el}
+          >
+            {failed && <p>{t('WebGL 2 required', 'WebGL 2가 필요합니다')}</p>}
+            <div className="hud">
+              {label(page, t)}　/　{term(tool)}　·　{o?.name || '—'}　({selection.length}/
+              {project.objects.length})　{stats}
+            </div>
           </div>
         </div>
         {right && (
@@ -441,7 +492,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'fluid' && fluidTabs.includes(tab) ? (
+            {page === 'electrical' && electricalTabs.includes(tab) ? (
+              <ElectricalPanel tab={tab} />
+            ) : page === 'fluid' && fluidTabs.includes(tab) ? (
               <FluidPanel tab={tab} />
             ) : factoryTabs.includes(tab) ? (
               <IndustrialPanel tab={tab} />

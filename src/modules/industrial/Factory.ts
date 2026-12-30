@@ -87,7 +87,9 @@ export class Factory {
       this.previous = project.objects
       this.index = new Map(
         project.objects
-          .filter((o) => !o.line && includes(equipment, o.kind) && !includes(layout, o.kind))
+          .filter(
+            (o) => !o.electric && !o.line && includes(equipment, o.kind) && !includes(layout, o.kind),
+          )
           .map((o) => [o.id, o]),
       )
       for (const [id, o] of this.index) if (!this.machines.has(id)) this.machines.set(id, initial(o))

@@ -1,10 +1,11 @@
+import { electricKinds, control, terminal } from '../../modules/electrical/catalog'
 import { kinds as fluidKinds, fluidConfig, line } from '../../modules/fluid/catalog'
 import { equipment, config, factoryConfig } from '../../modules/industrial/catalog'
 import { drive, parts } from '../../modules/mechanical/catalog'
 import { z } from 'zod'
 export const id = () => crypto.randomUUID()
 export const basic = ['Box', 'Sphere', 'Cylinder', 'Cone', 'Torus', 'Plane', 'Capsule'] as const
-export const kinds = [...basic, ...parts, ...equipment, ...fluidKinds] as const
+export const kinds = [...basic, ...parts, ...equipment, ...fluidKinds, ...electricKinds] as const
 export const n = z.number().min(-1e6).max(1e6),
   positive = n.min(0.001),
   unit = n.min(0).max(1)
@@ -71,6 +72,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
+  electric: terminal.optional(),
   line: line.optional(),
   equipment: config.prefault({}),
   drive: drive.prefault({}),
@@ -101,20 +103,32 @@ export function make(kind: Item['kind'], position: V = [0, 1, 0], options: Parti
     ...options,
   })
 }
-export const schema = z.object({
-  version: z.literal(1),
-  id: z.uuid(),
-  name: z.string().trim().min(1).max(80),
-  date: z.number(),
-  fluid: fluidConfig.prefault({}),
-  factory: factoryConfig.prefault({}),
-  world: world.prefault({}),
-  view: view.prefault({}),
-  objects: z
-    .array(objectSchema)
-    .max(5000)
-    .refine((a) => new Set(a.map((o) => o.id)).size === a.length),
-})
+export const schema = z
+  .object({
+    version: z.literal(1),
+    id: z.uuid(),
+    name: z.string().trim().min(1).max(80),
+    date: z.number(),
+    control: control.prefault({}),
+    fluid: fluidConfig.prefault({}),
+    factory: factoryConfig.prefault({}),
+    world: world.prefault({}),
+    view: view.prefault({}),
+    objects: z
+      .array(objectSchema)
+      .max(5000)
+      .refine((a) => new Set(a.map((o) => o.id)).size === a.length),
+  })
+  .refine((p) => {
+    const ids = new Set(p.objects.filter((o) => o.electric).map((o) => o.id))
+    return (
+      p.control.wires.every((w) =>
+        [w.a, w.b].every((k) => ids.has(k.slice(0, -2)) && /:[01]$/.test(k)),
+      ) &&
+      p.objects.every((o) => !(o.line && o.electric)) &&
+      Object.keys(p.control.inputs).every((k) => /^(I\d{1,3}\.[0-7]|AI\d{1,3})$/.test(k))
+    )
+  }, 'Invalid component or PLC input')
 export type Project = z.infer<typeof schema>
 export const blank = (name = 'Untitled') =>
   schema.parse({ version: 1, id: id(), name, date: Date.now(), objects: [] })

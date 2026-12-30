@@ -1,3 +1,5 @@
+import { Automation } from '../../modules/electrical/automation'
+import { displayElectrical } from '../../modules/electrical/view'
 import { FluidEngine } from '../../modules/fluid/engine'
 import { renderFluid } from '../../modules/fluid/view'
 import { Factory } from '../../modules/industrial/Factory'
@@ -16,6 +18,7 @@ ready.then(() => {
 })
 export let active: Runtime | undefined
 export class Runtime {
+  electrical = new Automation()
   fluid = new FluidEngine()
   factory = new Factory()
   factoryView: FactoryView
@@ -37,6 +40,7 @@ export class Runtime {
     active = this
   }
   reset() {
+    this.electrical = new Automation()
     this.fluid = new FluidEngine()
     this.factory = new Factory()
     this.factoryView.clear()
@@ -83,6 +87,7 @@ export class Runtime {
     }
     if (run === 'ready') {
       if (this.physics) this.reset()
+      displayElectrical(project.objects, this.nodes, this.electrical, true)
       renderFluid(this.fluid, this.nodes, project.objects, project.fluid, 0, true)
       return
     }
@@ -92,14 +97,17 @@ export class Runtime {
     if (single) this.acc = w.dt
     let count = 0
     while ((single || run === 'running') && this.acc >= w.dt && count++ < 100) {
+      const design = this.electrical.run(project, w.dt, this)
       if (w.enabled && !project.factory.emergency) ph.step(w.dt, w.debug.includes('Contacts'))
-      if (!project.factory.emergency) this.motion.step(project.objects, w.dt)
-      this.factory.step(project, w.dt, this.motion)
-      this.fluid.step(project, w.dt, this.motion, ph)
+      if (!project.factory.emergency) this.motion.step(design.objects, w.dt)
+      this.factory.step(design, w.dt, this.motion)
+      this.fluid.step(design, w.dt, this.motion, ph)
       this.clock += w.dt
       this.acc -= w.dt
     }
+    displayElectrical(project.objects, this.nodes, this.electrical, false)
     if (
+      !this.electrical.last &&
       run === 'paused' &&
       (this.fluid.last !== project.objects || this.fluid.config !== project.fluid)
     ) {
@@ -122,7 +130,12 @@ export class Runtime {
       const o = project.objects.find((x) => x.id === id)
       const sample: Sample = { Time: this.clock, ...(w.enabled && ph.bodies.size ? ph.sample(id) : {}) }
       if (o) Object.assign(sample, this.motion.sample(o))
-      Object.assign(sample, this.factory.sample(project, id), this.fluid.sample(id))
+      Object.assign(
+        sample,
+        this.factory.sample(project, id),
+        this.fluid.sample(id),
+        this.electrical.sample(id),
+      )
       if (this.fluid.error) {
         live.setState({ data: [] })
         return

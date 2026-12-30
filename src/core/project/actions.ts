@@ -58,22 +58,30 @@ export function batch(action: string) {
   if (action === 'all') return set({ selection: objects.filter((o) => o.visible).map((o) => o.id) })
   if (action === 'copy')
     return append(
-      objects
-        .filter(picked)
-        .map((o) => ({
-          ...o,
-          line: o.line
-            ? { ...o.line, from: '', to: '', sensors: o.line.sensors.map((s) => ({ ...s, id: id() })) }
-            : undefined,
-          id: id(),
-          position: [o.position[0] + 1.5, o.position[1], o.position[2]],
-        })),
+      objects.filter(picked).map((o) => ({
+        ...o,
+        electric: o.electric ? { ...o.electric, x: o.electric.x + 40, y: o.electric.y + 60 } : undefined,
+        line: o.line
+          ? { ...o.line, from: '', to: '', sensors: o.line.sensors.map((s) => ({ ...s, id: id() })) }
+          : undefined,
+        id: id(),
+        position: [o.position[0] + 1.5, o.position[1], o.position[2]],
+      })),
     )
   if (action === 'delete') {
     const removed = new Set(objects.filter(picked).map((x) => x.id))
+    const control = get().project.control
     const keep = (id: string) => (removed.has(id) ? '' : id)
     return edit(
       {
+        control: {
+          ...control,
+          wires: control.wires.filter(
+            (w) => !removed.has(w.a.split(':')[0]) && !removed.has(w.b.split(':')[0]),
+          ),
+          sensors: control.sensors.filter((s) => !removed.has(s.source)),
+          actuators: control.actuators.filter((s) => !removed.has(s.target)),
+        },
         objects: objects
           .filter((x) => !picked(x))
           .map((o) => {
