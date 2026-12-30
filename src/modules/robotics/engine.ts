@@ -1,4 +1,5 @@
-import { Vector3 as Vec, Box3, Ray } from 'three'
+import { scan } from '../../core/simulation/range'
+import { Vector3 as Vec, Box3 } from 'three'
 import type { Item, Project } from '../../core/project/model'
 import type { Runtime } from '../../core/simulation/Runtime'
 import { pose } from './view'
@@ -146,18 +147,7 @@ export class RobotEngine {
       if (s.sensor <= 0) {
         s.sensor = r.period
         const origin = (r.mobile ? s.pos.clone().add(new Vec(0, 0.28, 0)) : t.clone()).add(vec(r.sensor))
-        s.rays = Array.from({ length: 31 }, (_, i) => {
-          const a = s.yaw + (i / 30 - 0.5) * r.fov * rad,
-            ray = new Ray(origin, new Vec(Math.cos(a), 0, -Math.sin(a)))
-          return Math.max(
-            0,
-            Math.min(
-              r.range,
-              ...boxes.map((b) => ray.intersectBox(b, new Vec())?.distanceTo(origin) ?? r.range),
-            ) +
-              (Math.random() - 0.5) * 2 * r.noise,
-          )
-        })
+        s.rays = scan(origin, s.yaw, r.fov * rad, r.range, r.noise, boxes)
         s.vision = loads.filter((x) => {
           const d = position(x).clone().sub(origin)
           return (

@@ -334,6 +334,42 @@ try {
         await title('Save')
         await wait(350)
       },
+      transport: async ({ p, title, click, wait }) => {
+        await title('TRANSPORT')
+        await click('Virtual LiDAR Test Environment')
+        await click('Sensor')
+        await title('Run')
+        await wait(950)
+        await title('Pause')
+        await p
+          .locator('.inspector')
+          .getByText(/Road Barrier/)
+          .first()
+          .waitFor()
+        await click('Analysis')
+        for (const k of ['JSON', 'Export CSV']) {
+          const ev = p.waitForEvent('download')
+          await p.locator('.inspector').getByText(k, { exact: true }).click()
+          await ev
+        }
+        await title('Stop')
+        await click('Basic Vehicle Physics')
+        await click('Vehicle')
+        await title('Run')
+        await p.keyboard.down('ArrowRight')
+        await wait(400)
+        await p.keyboard.up('ArrowRight')
+        await title('Stop')
+        await click('Robotaxi Fleet Operation')
+        await click('Mobility')
+        await title('Run')
+        await wait(500)
+        await title('Pause')
+        await title('Save')
+        await p.locator('header select').selectOption('ko')
+        await click('관제')
+        await wait(200)
+      },
       safety: async ({ p, title, click, wait }) => {
         await title('SAFETY')
         await click('Mechanical Workshop Safety')
@@ -442,11 +478,13 @@ try {
       robotics: async ({ p, title, click, wait }) => {
         await title('ROBOTICS')
         await p.locator('[accept=".urdf"]').setInputFiles({
-          name:'arm.urdf',
-          mimeType:'application/xml',
-          buffer:Buffer.from('<robot name="arm"><link name="base"/><link name="arm"/><joint name="Axis1" type="revolute"><origin xyz="0 1 0" rpy="0 0 0"/><axis xyz="0 0 1"/><parent link="base"/><child link="arm"/><limit lower="-1" upper="1" velocity="1"/></joint></robot>')
+          name: 'arm.urdf',
+          mimeType: 'application/xml',
+          buffer: Buffer.from(
+            '<robot name="arm"><link name="base"/><link name="arm"/><joint name="Axis1" type="revolute"><origin xyz="0 1 0" rpy="0 0 0"/><axis xyz="0 0 1"/><parent link="base"/><child link="arm"/><limit lower="-1" upper="1" velocity="1"/></joint></robot>',
+          ),
         })
-        await p.getByLabel('Axis1 °',{exact:true}).waitFor()
+        await p.getByLabel('Axis1 °', { exact: true }).waitFor()
         await click('Cartesian Pick and Place')
         await click('Joint')
         await p.getByLabel('J1 m', { exact: true }).fill('0.1')

@@ -21,6 +21,12 @@ export function signal(
     el = result?.readings.get(id)
   const arm = r.robot?.states.get(id)
   switch (sensor.type) {
+    case 'Vehicle queue':
+      return r.transport.queues.get(id) ?? 0
+    case 'Vehicle SOC':
+      return r.transport.sample(id)['SOC %'] ?? 0
+    case 'Road volume':
+      return r.transport.counts.get(id) ?? 0
     case 'Zone temperature':
       return r.building?.values.get(id)?.['Indoor °C'] ?? o.building?.initial ?? 0
     case 'Zone humidity':

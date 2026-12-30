@@ -181,6 +181,7 @@ export class SafetyEngine {
         body = rt?.physics?.bodies.get(target)
       const pos =
         this.loads.get(target)?.pos ??
+        rt?.transport?.states.get(target)?.pos ??
         rt?.robot.states.get(target)?.pos ??
         (body ? new Vec().copy(body.translation()) : new Vec(...a.position))
       this.positions.set(a.id, pos.clone())

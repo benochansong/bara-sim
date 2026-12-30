@@ -62,12 +62,12 @@ try {
     }
     return rt
   }
-  near([...run(example(7),1).robot.states.values()][0].rays[15],1.5)
-  assert([...run(example(2),1).robot.states.values()][0].vision.length)
-  const blocked=example(8)
-  blocked.objects.push(create('Obstacle',[4,.5,0]))
-  assert.equal([...run(blocked,5).robot.states.values()][0].fault,'Blocked')
-  const start=performance.now()
+  near([...run(example(7), 1).robot.states.values()][0].rays[15], 1.5)
+  assert([...run(example(2), 1).robot.states.values()][0].vision.length)
+  const blocked = example(8)
+  blocked.objects.push(create('Obstacle', [4, 0.5, 0]))
+  assert.equal([...run(blocked, 5).robot.states.values()][0].fault, 'Blocked')
+  const start = performance.now()
   for (let i = 0; i < 12; i++) {
     const p = schema.parse(JSON.parse(JSON.stringify({ ...blank(), ...example(i) }))),
       rt = run(p),
@@ -88,7 +88,7 @@ try {
     if (i === 9) assert(a[1].idle > 0)
     if (i === 10) assert(rt.electrical.plc.memory['I0.3'])
   }
-  console.log('12 robotics presets × 2400 steps ms', Math.round(performance.now()-start))
+  console.log('12 robotics presets × 2400 steps ms', Math.round(performance.now() - start))
   const p = example(2)
   p.objects[1].position = [5, 5, 5]
   const miss = run(p).robot
