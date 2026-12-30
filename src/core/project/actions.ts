@@ -88,6 +88,15 @@ export function batch(action: string) {
             const e = o.equipment
             return {
               ...o,
+              building: o.building
+                ? {
+                    ...o.building,
+                    zone: keep(o.building.zone),
+                    from: keep(o.building.from),
+                    pipe: keep(o.building.pipe),
+                    adjacent: keep(o.building.adjacent),
+                  }
+                : undefined,
               line: o.line
                 ? {
                     ...o.line,

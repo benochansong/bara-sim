@@ -334,6 +334,62 @@ try {
         await title('Save')
         await wait(350)
       },
+      building: async ({ p, title, click, wait }) => {
+        await title('BUILDING')
+        await click('Small Data Center')
+        await click('Split plan')
+        assert((await p.locator('.canvases > svg').boundingBox()).width > 400)
+        await click('Architecture')
+        await click('Split X')
+        await click('Merge adjacent')
+        await click('Building')
+        await click('Duplicate')
+        await click('Cooling')
+        await click('Ventilation')
+        await click('Data Center')
+        await title('Run')
+        await wait(1250)
+        await title('Pause')
+        await p.getByText('PUE', { exact: true }).first().waitFor()
+        await click('Analysis')
+        const ev = p.waitForEvent('download')
+        await click('Export CSV')
+        await ev
+        await title('Stop')
+        await click('CAD · GLB / GLTF')
+        const pos = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer)
+        const gltf = {
+          asset: { version: '2.0' },
+          scenes: [{ nodes: [0] }],
+          nodes: [{ mesh: 0 }],
+          meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+          accessors: [
+            {
+              bufferView: 0,
+              componentType: 5126,
+              count: 3,
+              type: 'VEC3',
+              min: [0, 0, 0],
+              max: [1, 1, 0],
+            },
+          ],
+          bufferViews: [{ buffer: 0, byteLength: 36 }],
+          buffers: [
+            { uri: 'data:application/octet-stream;base64,' + pos.toString('base64'), byteLength: 36 },
+          ],
+        }
+        await p
+          .locator('[accept=".glb,.gltf"]')
+          .setInputFiles({
+            name: 'triangle.gltf',
+            mimeType: 'model/gltf+json',
+            buffer: Buffer.from(JSON.stringify(gltf)),
+          })
+        await p.locator('.tree').filter({ hasText: 'CAD Model' }).first().waitFor()
+        await title('Save')
+        await p.locator('header select').selectOption('ko')
+        await click('에너지')
+      },
       robotics: async ({ p, title, click, wait }) => {
         await title('ROBOTICS')
         await click('Cartesian Pick and Place')

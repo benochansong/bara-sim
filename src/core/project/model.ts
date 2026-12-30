@@ -1,3 +1,4 @@
+import { building, buildingKinds, climate } from '../../modules/building/catalog'
 import { robot, robotKinds } from '../../modules/robotics/catalog'
 import { electricKinds, control, terminal } from '../../modules/electrical/catalog'
 import { kinds as fluidKinds, fluidConfig, line } from '../../modules/fluid/catalog'
@@ -13,6 +14,7 @@ export const kinds = [
   ...fluidKinds,
   ...electricKinds,
   ...robotKinds,
+  ...buildingKinds,
 ] as const
 export const n = z.number().min(-1e6).max(1e6),
   positive = n.min(0.001),
@@ -80,6 +82,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
+  building: building.optional(),
   robot: robot.optional(),
   electric: terminal.optional(),
   line: line.optional(),
@@ -119,6 +122,7 @@ export const schema = z
     name: z.string().trim().min(1).max(80),
     date: z.number(),
     control: control.prefault({}),
+    climate: climate.prefault({}),
     fluid: fluidConfig.prefault({}),
     factory: factoryConfig.prefault({}),
     world: world.prefault({}),

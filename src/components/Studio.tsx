@@ -1,4 +1,5 @@
 import { label } from '../i18n'
+import { BuildingLibrary, BuildingPanel, buildingTabs, Plan } from '../modules/building/Panel'
 import { RobotLibrary, RobotPanel, robotTabs } from '../modules/robotics/Panel'
 import { ElectricalLibrary, ElectricalPanel, Safety } from '../modules/electrical/Panel'
 import { electricalTabs, useWord } from '../modules/electrical/ui'
@@ -136,19 +137,21 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'robotics'
-        ? 'Robot'
-        : page === 'electrical'
-          ? 'Circuit'
-          : page === 'fluid'
-            ? 'Piping'
-            : page === 'analytics'
-              ? 'Analysis'
-              : page === 'mechanical'
-                ? 'Motion'
-                : page === 'industrial'
-                  ? 'Equipment'
-                  : 'Object',
+      page === 'building'
+        ? 'Building'
+        : page === 'robotics'
+          ? 'Robot'
+          : page === 'electrical'
+            ? 'Circuit'
+            : page === 'fluid'
+              ? 'Piping'
+              : page === 'analytics'
+                ? 'Analysis'
+                : page === 'mechanical'
+                  ? 'Motion'
+                  : page === 'industrial'
+                    ? 'Equipment'
+                    : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -216,6 +219,23 @@ export default function Studio() {
             <option value="Editor">{t('Editor', '편집기')}</option>
             <option>3D</option>
           </select>
+        </div>
+      )}
+      {page === 'building' && (
+        <div className="bar">
+          {buildingTabs.map(([x, k]) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(true)
+                if (innerWidth <= 850) L(false)
+              }}
+            >
+              {t(x, k)}
+            </button>
+          ))}
         </div>
       )}
       {page === 'robotics' && (
@@ -414,6 +434,7 @@ export default function Studio() {
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
             {page === 'electrical' && <ElectricalLibrary tab={tab} />}
+            {page === 'building' && <BuildingLibrary />}
             {page === 'robotics' && <RobotLibrary />}
             {page === 'fluid' && <FluidLibrary tab={tab} />}
             {page === 'industrial' ? (
@@ -489,6 +510,7 @@ export default function Studio() {
           </aside>
         )}
         <div className="canvases">
+          {page === 'building' && project.climate.split && <Plan />}
           {page === 'electrical' &&
             layout !== '3D' &&
             (tab === 'PLC' ? <PLCEditor /> : tab === 'Automation' ? <HMI /> : <Schematic />)}
@@ -513,7 +535,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'robotics' && robotTabs.some(([x]) => x === tab) ? (
+            {page === 'building' && buildingTabs.some(([x]) => x === tab) ? (
+              <BuildingPanel tab={tab} />
+            ) : page === 'robotics' && robotTabs.some(([x]) => x === tab) ? (
               <RobotPanel tab={tab} />
             ) : page === 'electrical' && electricalTabs.includes(tab) ? (
               <ElectricalPanel tab={tab} />

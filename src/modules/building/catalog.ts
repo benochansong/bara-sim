@@ -1,0 +1,253 @@
+import { z } from 'zod'
+export const walls = [
+  'Exterior Wall',
+  'Interior Wall',
+  'Floor',
+  'Ceiling',
+  'Roof',
+  'Door',
+  'Window',
+  'Column',
+  'Beam',
+  'Stair',
+  'Partition',
+] as const
+export const rooms = [
+  'Office',
+  'Classroom',
+  'Residential Room',
+  'Conference Room',
+  'Mechanical Room',
+  'Electrical Room',
+  'Server Room',
+  'Warehouse',
+  'Factory',
+  'Corridor',
+  'Lobby',
+] as const
+export const air = [
+  'Air Handling Unit',
+  'Fan Coil Unit',
+  'Supply Fan',
+  'Return Fan',
+  'Exhaust Fan',
+  'Fresh Air Unit',
+  'Air Filter',
+  'Air Damper',
+  'Air Diffuser',
+  'Air Grille',
+  'Ventilation Fan',
+  'Heat Recovery Ventilator',
+  'CO2 Sensor',
+  'Air Quality Sensor',
+  'Air Conditioner',
+] as const
+export const ducts = [
+  'Rectangular Duct',
+  'Circular Duct',
+  'Flexible Duct',
+  'Duct Elbow',
+  'Duct Tee',
+  'Duct Reducer',
+  'Duct Damper',
+  'Supply Diffuser',
+  'Return Grille',
+  'Exhaust Grille',
+] as const
+export const cooling = [
+  'Air-Cooled Chiller',
+  'Water-Cooled Chiller',
+  'Scroll Chiller',
+  'Screw Chiller',
+  'Centrifugal Chiller',
+  'Cooling Tower',
+  'Evaporator',
+  'Condenser',
+  'Refrigerant Compressor',
+  'Expansion Valve',
+  'Chilled Water Pump',
+  'Refrigerant Pipe',
+  'Receiver',
+  'Accumulator',
+] as const
+export const heating = [
+  'Hot Water Boiler',
+  'Electric Boiler',
+  'Gas Boiler',
+  'Steam Boiler',
+  'Heat Pump',
+  'Radiator',
+  'Heating Coil',
+  'Hot Water Pump',
+  'Underfloor Heating',
+  'Heat Exchanger',
+  'Circulation Pump',
+] as const
+export const dc = [
+  'Server Rack',
+  'Server',
+  'Network Rack',
+  'UPS',
+  'Power Distribution Unit',
+  'CRAC Unit',
+  'CRAH Unit',
+  'In-Row Cooling Unit',
+  'Coolant Distribution Unit',
+  'Liquid Cooling Loop',
+] as const
+export const water = [
+  'Water Supply Pipe',
+  'Drainage Pipe',
+  'Booster Pump',
+  'Water Heater',
+  'Sink',
+  'Shower',
+  'Toilet',
+  'Drain',
+] as const
+export const buildingKinds = [
+  ...rooms,
+  ...walls,
+  ...air,
+  ...ducts,
+  ...cooling,
+  ...heating,
+  ...dc,
+  ...water,
+  'CAD Model',
+] as const
+export const materials = [
+  'Concrete',
+  'Brick',
+  'Steel',
+  'Glass',
+  'Wood',
+  'Gypsum Board',
+  'Mineral Wool',
+  'EPS',
+  'XPS',
+  'Polyurethane',
+] as const
+export const properties = [
+  [2300, 1.7, 880],
+  [1800, 0.72, 840],
+  [7850, 50, 490],
+  [2500, 1, 750],
+  [550, 0.13, 1600],
+  [800, 0.17, 1090],
+  [70, 0.04, 840],
+  [25, 0.036, 1400],
+  [35, 0.032, 1450],
+  [35, 0.025, 1400],
+]
+const num = z.number().min(0).max(1e6),
+  pos = num.min(0.0001),
+  temp = z.number().min(-50).max(60),
+  pct = num.max(100),
+  ref = z.string().max(100).default(''),
+  off = z.boolean().default(false)
+export function layer(i = 0, d = 0.15) {
+  const [density, k, cp] = properties[i]
+  return { name: materials[i], density, k, cp, d, alpha: 0.6, epsilon: 0.9 }
+}
+export const building = z.object({
+  floor: z.int().min(-10).max(200).default(1),
+  zone: ref,
+  adjacent: ref,
+  from: ref,
+  to: ref,
+  pipe: ref,
+  layers: z
+    .array(
+      z.object({
+        name: z.enum(materials),
+        density: pos,
+        k: pos,
+        cp: pos,
+        d: pos,
+        alpha: num.max(1),
+        epsilon: num.max(1),
+      }),
+    )
+    .min(1)
+    .max(32)
+    .default([layer(), layer(6, 0.08)]),
+  initial: temp.default(29),
+  rh: pct.default(50),
+  setpoint: temp.default(23),
+  targetRH: pct.default(50),
+  people: num.default(4),
+  lights: num.default(350),
+  gain: num.default(500),
+  infiltration: num.default(0.2),
+  vent: num.default(120),
+  mass: pos.default(50000),
+  glazing: num.default(6),
+  recovery: pct.default(0),
+  coupling: num.default(50),
+  power: num.default(8),
+  cop: pos.default(4),
+  eff: pos.max(1).default(0.85),
+  flow: num.default(2200),
+  fresh: pct.default(20),
+  supply: temp.default(14),
+  filter: num.default(125),
+  fan: pct.default(100),
+  humidity: off,
+  water: num.default(1),
+  inlet: temp.default(12),
+  outlet: temp.default(7),
+  source: temp.default(20),
+  ua: pos.default(1500),
+  coldFlow: pos.default(1),
+  parallel: off,
+  mode: z.enum(['Auto', 'Cool', 'Heat', 'Off']).default('Auto'),
+  schedule: off,
+  start: num.max(24).default(8),
+  end: num.max(24).default(18),
+  fault: z
+    .enum(['None', 'Shutdown', 'Leak', 'High pressure', 'Refrigerant alert', 'Fan failure'])
+    .default('None'),
+  vertices: z.array(z.number().min(-1e5).max(1e5)).max(900000).default([]),
+})
+export type Unit = z.infer<typeof building>
+export const modes = [
+  'Architecture',
+  'HVAC',
+  'Plumbing',
+  'Electrical',
+  'Zone',
+  'Temperature',
+  'Humidity',
+  'Energy',
+  'Status',
+  'Transparent',
+  'Section',
+  'Exploded',
+] as const
+export const strategies = ['Room', 'Row', 'Containment', 'Direct chip', 'Immersion'] as const
+export const climate = z.object({
+  split: off,
+  view: z.enum(modes).default('Temperature'),
+  floor: z.int().min(-10).max(200).default(1),
+  height: pos.default(3.5),
+  outdoor: temp.default(33),
+  rh: pct.default(60),
+  pressure: pos.min(70).max(110).default(101.325),
+  solar: num.default(500),
+  wind: num.default(1),
+  direction: num.max(360).default(0),
+  hour: num.max(24).default(12),
+  daily: off,
+  rate: pos.max(3600).default(300),
+  price: num.default(150),
+  carbon: num.default(0.45),
+  strategy: z.enum(strategies).default('Room'),
+  weather: z
+    .array(z.tuple([num.max(24), temp, pct, num]))
+    .max(8760)
+    .default([]),
+  cycle: z.tuple([pos, pos, pos, pos]).default([0.2, 400, 450, 200]),
+})
+export type Climate = z.infer<typeof climate>
+export const has = (a: readonly string[], k: string) => a.includes(k)

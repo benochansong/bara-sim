@@ -71,7 +71,13 @@ input[type='checkbox'] {
 select {
   max-width: 100%;
 }
-svg {
+.canvases > svg,
+.inspector svg:not(.lucide) {
+  width: 100%;
+  height: auto;
+  flex: none;
+}
+svg.lucide {
   flex: none;
   width: 17px;
   height: 17px;

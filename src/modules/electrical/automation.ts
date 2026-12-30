@@ -21,6 +21,14 @@ export function signal(
     el = result?.readings.get(id)
   const arm = r.robot?.states.get(id)
   switch (sensor.type) {
+    case 'Zone temperature':
+      return r.building?.values.get(id)?.['Indoor °C'] ?? o.building?.initial ?? 0
+    case 'Zone humidity':
+      return r.building?.values.get(id)?.['RH %'] ?? o.building?.rh ?? 0
+    case 'Zone CO2':
+      return r.building?.values.get(id)?.['CO₂ ppm'] ?? 420
+    case 'Zone power':
+      return r.building?.values.get(id)?.['Zone kW'] ?? 0
     case 'Robot Ready':
       return +(!arm?.fault && !arm?.started)
     case 'Robot Busy':
