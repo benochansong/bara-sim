@@ -1,3 +1,4 @@
+import { config as cfdConfig } from '../cfd/model'
 import { config as femConfig } from '../fem/model'
 import { notebook } from '../numerical/catalog'
 import { component, system, roles } from '../multiphysics/schema'
@@ -140,6 +141,7 @@ export const schema = z
     date: z.number(),
     control: control.prefault({}),
     sky: sky.prefault({}),
+    cfd: cfdConfig.prefault({}),
     fem: femConfig.prefault({}),
     numerical: notebook.prefault({}),
     system: system.prefault({}),

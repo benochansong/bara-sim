@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { preset as cfdPreset, material as fluidMaterial } from '../../core/cfd/model'
+import { convert } from '../../core/multiphysics/units'
 import { transfer } from '../../core/fem/transfer'
 import { go, edit, set, get, useEditor, useT } from '../../stores/editor'
 import { active, live } from '../../core/simulation/Runtime'
@@ -569,6 +571,31 @@ export function Panel({ tab }: { tab: string }) {
                 >
                   FEM · {key.slice(-14)} · {r.value.toPrecision(4)} {r.unit} →{' '}
                   {r.unit === 'N' ? 'Bar +X' : r.unit === '°C' ? 'Fixed bar · 20°C' : 'Block −X'}
+                </button>
+              ))}
+          {u &&
+            Array.from(u.kernel.bus.data)
+              .filter(([, r]) => ['L/s', 'm³/s'].includes(r.unit) && r.value > 0)
+              .map(([key, r]) => (
+                <button
+                  key={key}
+                  onClick={() => {
+                    const base = cfdPreset(21),
+                      water = fluidMaterial(1)
+                    edit({
+                      cfd: {
+                        ...base,
+                        ...water,
+                        speed: 0,
+                        massFlow: water.rho * convert(r.value, r.unit, 'm³/s'),
+                        origin: key + ' · ' + r.time + ' s',
+                      },
+                    })
+                    go('cfd')
+                  }}
+                >
+                  CFD · {key.slice(-12)} · {r.value.toPrecision(4)} {r.unit} →{' '}
+                  {t('Water inlet', '물 유입')}
                 </button>
               ))}
           {net.sorted.map((x) => (

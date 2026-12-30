@@ -1,0 +1,3 @@
+# VALIDATION REPORT · 17
+
+Cavity initialized at rest with unit lid, unit square and ν = 0.01. At t ≈ 10 vector center errors for 12², 24², 32² were 0.05351, 0.02813, 0.02098. Require decreasing error and final < 0.03. Channel cell max errors at 8,16,32,64 cells were 0.01953, 0.004883, 0.001221, 0.000305 m/s. Average missed 0.0002 m/s target at 64 and passed at 128 cells. Cylinder Re 24, blockage 0.30, domain 2.4 × 1, slip outer walls, prescribed inlet 1 and gauge outlet. At t = 0.4 drag coefficients for steps 0.004,0.002,0.001 were 3.77451,3.77502,3.77527. This checks temporal refinement only. No external cylinder coefficient validation.

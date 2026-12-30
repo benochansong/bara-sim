@@ -1,0 +1,3 @@
+# KNOWN LIMITATIONS · 17
+
+Two-dimensional Cartesian transient flow and one-dimensional fully developed profiles. No 3D volume solver, arbitrary curved meshes, validated turbulence, compressibility, multiphase physics or bidirectional FSI. Surface forces use staircase pressure and a nearest-cell shear approximation. Cd and CL reference diameter or chord times depth. The rack is solid. Duct loss and pipe friction are separate engineering comparisons. A stored result is an inspection archive, not a full restart. Technical fields and some diagnostics use English. Educational estimates require independent verification.

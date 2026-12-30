@@ -512,6 +512,42 @@ try {
         await p.setViewportSize({ width: 1440, height: 940 })
         await wait(300)
       },
+      cfd: async ({ p, title, click, wait }) => {
+        await title('CFD')
+        const preset = (i) => p.locator('[aria-label="CFD preset"]').selectOption(String(i)),
+          solve = async () => {
+            await click('Solve flow')
+            await p.getByText('100%', { exact: true }).waitFor()
+          }
+        await solve()
+        await p.locator('.cfd canvas').click()
+        await p.locator('[aria-label=Field]').selectOption('pressure')
+        await title('Save')
+        for (const k of ['JSON', 'CSV', 'Print HTML']) {
+          const ev = p.waitForEvent('download')
+          await click(k)
+          await ev
+        }
+        await preset(4)
+        await title('Run')
+        await title('Stop')
+        await p.getByText('CANCELLED', { exact: true }).waitFor()
+        await preset(18)
+        await solve()
+        await click('Top wall → FEM')
+        await click('Solve')
+        await p.getByText('100%', { exact: true }).waitFor()
+        await title('CFD')
+        await preset(5)
+        await solve()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('유동 결과').waitFor()
+        await p.setViewportSize({ width: 390, height: 820 })
+        await wait(200)
+        assert.ok(await p.locator('.cfd').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await wait(300)
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

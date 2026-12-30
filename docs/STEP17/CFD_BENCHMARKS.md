@@ -1,0 +1,3 @@
+# CFD BENCHMARKS · 17
+
+See tests/cfd.mjs, cavity.mjs, mac.mjs and flow.mjs. Benchmarks 1–7 check continuity, Reynolds number, Couette, plane and round profiles, dynamic and hydrostatic pressure. Default absolute tolerance 1e−6. The 100 Pa pipe test is formula-only at Re 3125. Numerical laminar comparison uses 20 Pa at Re 625. Benchmarks 8–15 test cavity center velocity, cylinder wake and time refinement, mass closure, CFL, linear diffusion, signed force, FEM mapping and grid error. Reference center values (u,v) = (−0.20581,0.05454) at Re 100 from [SIERRA/Fuego verification manual, table 22.1-1 reproducing Ghia et al.](https://www.osti.gov/servlets/purl/2547076#page=187).
