@@ -141,3 +141,24 @@ fieldset {
     right: 0;
   }
 }
+.fluid .spread {
+  padding: 3px 0;
+}
+.fluid [role='alert'] {
+  color: #ff9365;
+}
+.fluid strong {
+  color: #45d3ff;
+}
+.fluid small {
+  display: block;
+  margin: 7px 0;
+  line-height: 1.5;
+}
+.fluid p {
+  overflow-wrap: anywhere;
+}
+.library details > button {
+  justify-content: flex-start;
+  text-align: left;
+}

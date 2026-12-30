@@ -1,4 +1,5 @@
 import { label } from '../i18n'
+import { FluidLibrary, FluidPanel, fluidTabs } from '../modules/fluid/Panel'
 import { useTerm } from '../i18n/terms'
 import {
   Emergency,
@@ -128,13 +129,15 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'analytics'
-        ? 'Analysis'
-        : page === 'mechanical'
-          ? 'Motion'
-          : page === 'industrial'
-            ? 'Equipment'
-            : 'Object',
+      page === 'fluid'
+        ? 'Piping'
+        : page === 'analytics'
+          ? 'Analysis'
+          : page === 'mechanical'
+            ? 'Motion'
+            : page === 'industrial'
+              ? 'Equipment'
+              : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -175,6 +178,24 @@ export default function Studio() {
   }, [project.id])
   return (
     <div className="studio">
+      {page === 'fluid' && (
+        <div className="bar">
+          {fluidTabs.map((x, i) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(innerWidth > 850 || i !== 7)
+                if (innerWidth <= 850) L(i === 7)
+                else if (i === 7) L(true)
+              }}
+            >
+              {t(x, ['배관', '유체', '펌프', '밸브', '유압', '공압', '분석', '실험'][i])}
+            </button>
+          ))}
+        </div>
+      )}
       {page === 'industrial' && (
         <div className="bar">
           <Emergency />
@@ -335,6 +356,7 @@ export default function Studio() {
             }}
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
+            {page === 'fluid' && <FluidLibrary tab={tab} />}
             {page === 'industrial' ? (
               <>
                 <IndustrialLabs />
@@ -372,7 +394,8 @@ export default function Studio() {
             <Experiments />
             {page === 'workspace' && <IndustrialLibrary />}
             <h3>
-              {t('Scene Hierarchy', '장면 계층')} · {project.objects.length}
+              {page === 'fluid' ? t('Fluid network', '배관망') : t('Scene Hierarchy', '장면 계층')} ·{' '}
+              {project.objects.length}
             </h3>
             <div className="bar">
               {(
@@ -418,7 +441,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {factoryTabs.includes(tab) ? (
+            {page === 'fluid' && fluidTabs.includes(tab) ? (
+              <FluidPanel tab={tab} />
+            ) : factoryTabs.includes(tab) ? (
               <IndustrialPanel tab={tab} />
             ) : tab === 'Motion' || tab === 'Assembly' ? (
               <MechanicalPanel assembly={tab === 'Assembly'} />

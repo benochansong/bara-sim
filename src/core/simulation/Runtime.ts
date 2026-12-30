@@ -1,3 +1,5 @@
+import { FluidEngine } from '../../modules/fluid/engine'
+import { renderFluid } from '../../modules/fluid/view'
 import { Factory } from '../../modules/industrial/Factory'
 import { FactoryView } from '../../modules/industrial/FactoryView'
 import { Motion } from '../../modules/mechanical/Motion'
@@ -14,6 +16,7 @@ ready.then(() => {
 })
 export let active: Runtime | undefined
 export class Runtime {
+  fluid = new FluidEngine()
   factory = new Factory()
   factoryView: FactoryView
   motion = new Motion()
@@ -34,6 +37,7 @@ export class Runtime {
     active = this
   }
   reset() {
+    this.fluid = new FluidEngine()
     this.factory = new Factory()
     this.factoryView.clear()
     this.motion.reset()
@@ -79,6 +83,7 @@ export class Runtime {
     }
     if (run === 'ready') {
       if (this.physics) this.reset()
+      renderFluid(this.fluid, this.nodes, project.objects, project.fluid, 0, true)
       return
     }
     const ph = this.ensure()
@@ -90,9 +95,18 @@ export class Runtime {
       if (w.enabled && !project.factory.emergency) ph.step(w.dt, w.debug.includes('Contacts'))
       if (!project.factory.emergency) this.motion.step(project.objects, w.dt)
       this.factory.step(project, w.dt, this.motion)
+      this.fluid.step(project, w.dt, this.motion, ph)
       this.clock += w.dt
       this.acc -= w.dt
     }
+    if (
+      run === 'paused' &&
+      (this.fluid.last !== project.objects || this.fluid.config !== project.fluid)
+    ) {
+      this.fluid.step(project, 0, this.motion)
+      this.sampleTime = -1
+    }
+    renderFluid(this.fluid, this.nodes, project.objects, project.fluid, this.clock, false)
     this.motion.render(project.objects, this.nodes)
     this.factoryView.render(this.factory, this.nodes)
     if (w.enabled)
@@ -108,7 +122,11 @@ export class Runtime {
       const o = project.objects.find((x) => x.id === id)
       const sample: Sample = { Time: this.clock, ...(w.enabled && ph.bodies.size ? ph.sample(id) : {}) }
       if (o) Object.assign(sample, this.motion.sample(o))
-      Object.assign(sample, this.factory.sample(project, id))
+      Object.assign(sample, this.factory.sample(project, id), this.fluid.sample(id))
+      if (this.fluid.error) {
+        live.setState({ data: [] })
+        return
+      }
       live.setState((s) => ({ data: [...s.data.slice(-1199), sample] }))
     }
     if (w.debug.length && now - this.debugTime > 75) {

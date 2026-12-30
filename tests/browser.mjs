@@ -10,6 +10,46 @@ try {
   })
   try {
     const tests = {
+      fluid: async ({ p, click, title, wait }) => {
+        p.on('dialog', (d) => d.accept())
+        await title('FLUID')
+        await p.waitForSelector('canvas')
+        await click('Source')
+        await click('Outlet')
+        await p.locator('[aria-label=Start]').selectOption({ index: 1 })
+        await p.locator('[aria-label=End]').selectOption({ index: 1 })
+        await click('Connect pipe')
+        assert.equal(await p.locator('.tree').count(), 3)
+        await title('Run')
+        await wait(500)
+        await title('Stop')
+        await p
+          .locator('.library')
+          .getByText(/Branch balance/)
+          .click()
+        await title('Run')
+        await wait(600)
+        await p.locator('[aria-label=View]').selectOption('Pressure')
+        await p.locator('.inspector').getByText('Analysis', { exact: true }).click()
+        await p.waitForSelector('.recharts-wrapper')
+        assert.match(await p.locator('.inspector dl').innerText(), /Flow L\/s/)
+        const csv = p.waitForEvent('download')
+        await click('Export CSV')
+        await csv
+        await title('Save')
+        await title('Stop')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('FLUID')
+        assert.equal(await p.locator('.tree').count(), 7)
+        await p.locator('header select').selectOption('ko')
+        await p
+          .locator('.library')
+          .getByText(/펌프 성능/)
+          .click()
+        await title('실행')
+        await wait(800)
+      },
       home: async ({ p, click, title, wait }) => {
         await click('Create New Project')
         await p.locator('form input').fill('Bench A')
@@ -223,13 +263,11 @@ try {
           assert.equal(d.message(), 'Invalid scene file')
           await d.accept()
         })
-        await p
-          .locator('[type=file]')
-          .setInputFiles({
-            name: 'broken.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from('{}'),
-          })
+        await p.locator('[type=file]').setInputFiles({
+          name: 'broken.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from('{}'),
+        })
         await alert
         assert.equal(await p.locator('.tree').count(), 8)
         await p.locator('header select').selectOption('ko')

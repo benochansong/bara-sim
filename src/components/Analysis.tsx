@@ -13,7 +13,7 @@ export function Analysis() {
     t = useT(),
     row = data.at(-1),
     keys = Object.keys(row ?? {}),
-    pref = industrial ? project.factory.metric : key,
+    pref = page === 'fluid' ? project.fluid.metric : industrial ? project.factory.metric : key,
     metric = keys.includes(pref) ? pref : keys[1]
   if (!row) return <p>{t('Run or step to collect samples.', '실행하거나 한 단계 진행하세요.')}</p>
   return (
@@ -22,9 +22,11 @@ export function Analysis() {
       <select
         value={metric}
         onChange={(e) =>
-          industrial
-            ? edit({ factory: { ...project.factory, metric: e.target.value } })
-            : choose(e.target.value)
+          page === 'fluid'
+            ? edit({ fluid: { ...project.fluid, metric: e.target.value } })
+            : industrial
+              ? edit({ factory: { ...project.factory, metric: e.target.value } })
+              : choose(e.target.value)
         }
       >
         {keys.slice(1).map((k) => (
@@ -77,12 +79,14 @@ export function Analysis() {
           )}
         </p>
       )}
-      <small>
-        {t(
-          'Translational energy only. Potential zero at world origin. Acceleration by velocity difference.',
-          '병진 운동 에너지 기준. 위치 에너지 기준점은 원점이며 가속도는 속도 차분값입니다.',
-        )}
-      </small>
+      {page !== 'fluid' && (
+        <small>
+          {t(
+            'Translational energy only. Potential zero at world origin. Acceleration by velocity difference.',
+            '병진 운동 에너지 기준. 위치 에너지 기준점은 원점이며 가속도는 속도 차분값입니다.',
+          )}
+        </small>
+      )}
     </>
   )
 }

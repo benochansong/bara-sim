@@ -1,9 +1,10 @@
+import { kinds as fluidKinds, fluidConfig, line } from '../../modules/fluid/catalog'
 import { equipment, config, factoryConfig } from '../../modules/industrial/catalog'
 import { drive, parts } from '../../modules/mechanical/catalog'
 import { z } from 'zod'
 export const id = () => crypto.randomUUID()
 export const basic = ['Box', 'Sphere', 'Cylinder', 'Cone', 'Torus', 'Plane', 'Capsule'] as const
-export const kinds = [...basic, ...parts, ...equipment] as const
+export const kinds = [...basic, ...parts, ...equipment, ...fluidKinds] as const
 export const n = z.number().min(-1e6).max(1e6),
   positive = n.min(0.001),
   unit = n.min(0).max(1)
@@ -70,6 +71,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
+  line: line.optional(),
   equipment: config.prefault({}),
   drive: drive.prefault({}),
   physics: physics.prefault({}),
@@ -104,6 +106,7 @@ export const schema = z.object({
   id: z.uuid(),
   name: z.string().trim().min(1).max(80),
   date: z.number(),
+  fluid: fluidConfig.prefault({}),
   factory: factoryConfig.prefault({}),
   world: world.prefault({}),
   view: view.prefault({}),

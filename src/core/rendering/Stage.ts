@@ -1,3 +1,5 @@
+import { model as fluidModel } from '../../modules/fluid/view'
+import { isPart } from '../../modules/fluid/design'
 import { display } from '../../modules/industrial/models'
 import { animatePart } from '../../modules/mechanical/models'
 import { Runtime } from '../simulation/Runtime'
@@ -196,6 +198,9 @@ export class Stage {
     this.gizmo.detach()
     this.boxes.forEach(dispose)
     this.boxes = []
+    const fluidChanged =
+      project.objects.some((o) => o.line && this.previous.get(o.id) !== o) ||
+      [...this.previous.values()].some((o) => o.line && !project.objects.includes(o))
     const next = new Map(project.objects.map((o) => [o.id, o]))
     for (const [key, node] of this.nodes)
       if (!next.has(key)) {
@@ -206,13 +211,14 @@ export class Stage {
       let n = this.nodes.get(o.id)
       if (
         !n ||
+        (o.line && fluidChanged) ||
         this.previous.get(o.id)?.kind !== o.kind ||
         this.previous.get(o.id)?.drive !== o.drive ||
         this.previous.get(o.id)?.equipment !== o.equipment ||
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = build(o)
+        n = isPart(o) ? fluidModel(o, next) : build(o)
         n.userData.id = o.id
         this.nodes.set(o.id, n)
         this.scene.add(n)
@@ -236,7 +242,13 @@ export class Stage {
         const h = new T.BoxHelper(n, 0x42e4ff)
         this.scene.add(h)
         this.boxes.push(h)
-        if (!o.locked && this.tool !== 'select' && run === 'ready' && selection.at(-1) === o.id) {
+        if (
+          !(o.line?.from || o.line?.to) &&
+          !o.locked &&
+          this.tool !== 'select' &&
+          run === 'ready' &&
+          selection.at(-1) === o.id
+        ) {
           this.gizmo.setMode(this.tool)
           this.gizmo.attach(n)
         }

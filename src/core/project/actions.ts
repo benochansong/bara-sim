@@ -60,7 +60,14 @@ export function batch(action: string) {
     return append(
       objects
         .filter(picked)
-        .map((o) => ({ ...o, id: id(), position: [o.position[0] + 1.5, o.position[1], o.position[2]] })),
+        .map((o) => ({
+          ...o,
+          line: o.line
+            ? { ...o.line, from: '', to: '', sensors: o.line.sensors.map((s) => ({ ...s, id: id() })) }
+            : undefined,
+          id: id(),
+          position: [o.position[0] + 1.5, o.position[1], o.position[2]],
+        })),
     )
   if (action === 'delete') {
     const removed = new Set(objects.filter(picked).map((x) => x.id))
@@ -73,6 +80,14 @@ export function batch(action: string) {
             const e = o.equipment
             return {
               ...o,
+              line: o.line
+                ? {
+                    ...o.line,
+                    from: keep(o.line.from),
+                    to: keep(o.line.to),
+                    payload: keep(o.line.payload),
+                  }
+                : undefined,
               drive: { ...o.drive, driver: keep(o.drive.driver) },
               physics: { ...o.physics, target: keep(o.physics.target) },
               equipment: {

@@ -48,6 +48,7 @@ export function apply(node: T.Object3D, o: Item) {
 export function dispose(node: T.Object3D) {
   node.traverse((c) => {
     if (c instanceof T.Mesh || c instanceof T.Line || c instanceof T.Points) {
+      if (c instanceof T.InstancedMesh) c.dispose()
       c.geometry.dispose()
       for (const m of [c.material].flat()) m.dispose()
     }
