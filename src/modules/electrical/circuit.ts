@@ -26,28 +26,7 @@ export function conducting(o: Component, coils: Set<string>, trips: Set<string>)
     return contact(k === 'Normally Closed Contact', p.coil ? coils.has(p.coil) : p.switch)
   return k === 'Emergency Stop Switch' ? !p.switch : p.switch
 }
-function solveMatrix(a: number[][]) {
-  const n = a.length
-  for (let i = 0; i < n; i++) {
-    let b = i
-    for (let j = i + 1; j < n; j++) if (Math.abs(a[j][i]) > Math.abs(a[b][i])) b = j
-    if (Math.abs(a[b][i]) < 1e-15) throw Error('Floating node or conflicting sources')
-    ;[a[i], a[b]] = [a[b], a[i]]
-    for (let j = i + 1; j < n; j++) {
-      if (!a[j][i]) continue
-      const f = a[j][i] / a[i][i]
-      for (let k = i; k <= n; k++) a[j][k] -= f * a[i][k]
-    }
-  }
-  const result = Array<number>(n).fill(0)
-  for (let i = n - 1; i >= 0; i--) {
-    let b = a[i][n]
-    for (let j = i + 1; j < n; j++) b -= a[i][j] * result[j]
-    result[i] = b / a[i][i]
-    if (!isFinite(result[i])) throw Error('Solver failure')
-  }
-  return result
-}
+import {solveMatrix} from '../../core/numerical/scalar'
 export type Reading = { v: number; i: number; w: number; r: number; active: boolean }
 export function circuit(
   parts: Component[],
