@@ -1,5 +1,6 @@
 import {
-  Network, Home,
+  Network,
+  Home,
   Box,
   Cog,
   Factory,
@@ -27,7 +28,7 @@ export const icons = {
   transport: Car,
   aviation: Plane,
   energy: Leaf,
-  multiphysics:Network,
+  multiphysics: Network,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }

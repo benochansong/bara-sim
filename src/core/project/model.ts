@@ -1,4 +1,4 @@
-import {component,system,roles} from '../multiphysics/schema'
+import { component, system, roles } from '../multiphysics/schema'
 import { air, airKinds, sky } from '../../modules/aviation/catalog'
 import { power, powerKinds, grid } from '../../modules/energy/catalog'
 import { transit, transportKinds, mobility } from '../../modules/transportation/catalog'
@@ -13,7 +13,8 @@ import { z } from 'zod'
 export const id = () => crypto.randomUUID()
 export const basic = ['Box', 'Sphere', 'Cylinder', 'Cone', 'Torus', 'Plane', 'Capsule'] as const
 export const kinds = [
-  ...basic,...roles,
+  ...basic,
+  ...roles.filter((x) => x !== 'Cylinder'),
   ...parts,
   ...equipment,
   ...fluidKinds,
@@ -91,7 +92,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
-  coupled:component.optional(),
+  coupled: component.optional(),
   air: air.optional(),
   power: power.optional(),
   transit: transit.optional(),
@@ -137,7 +138,7 @@ export const schema = z
     date: z.number(),
     control: control.prefault({}),
     sky: sky.prefault({}),
-    system:system.prefault({}),
+    system: system.prefault({}),
     grid: grid.prefault({}),
     mobility: mobility.prefault({}),
     training: training.prefault({}),

@@ -1,3 +1,9 @@
+import { SystemGraph } from '../workspaces/multiphysics/Graph'
+import {
+  Library as MultiLibrary,
+  Panel as MultiPanel,
+  systemTabs,
+} from '../workspaces/multiphysics/Panel'
 import { label } from '../i18n'
 import {
   TransportLibrary,
@@ -147,29 +153,31 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'energy'
-        ? 'Energy'
-        : page === 'aviation'
-          ? 'Aircraft'
-          : page === 'transport'
-            ? 'Vehicle'
-            : page === 'safety'
-              ? 'Safety'
-              : page === 'building'
-                ? 'Building'
-                : page === 'robotics'
-                  ? 'Robot'
-                  : page === 'electrical'
-                    ? 'Circuit'
-                    : page === 'fluid'
-                      ? 'Piping'
-                      : page === 'analytics'
-                        ? 'Analysis'
-                        : page === 'mechanical'
-                          ? 'Motion'
-                          : page === 'industrial'
-                            ? 'Equipment'
-                            : 'Object',
+      page === 'multiphysics'
+        ? 'System'
+        : page === 'energy'
+          ? 'Energy'
+          : page === 'aviation'
+            ? 'Aircraft'
+            : page === 'transport'
+              ? 'Vehicle'
+              : page === 'safety'
+                ? 'Safety'
+                : page === 'building'
+                  ? 'Building'
+                  : page === 'robotics'
+                    ? 'Robot'
+                    : page === 'electrical'
+                      ? 'Circuit'
+                      : page === 'fluid'
+                        ? 'Piping'
+                        : page === 'analytics'
+                          ? 'Analysis'
+                          : page === 'mechanical'
+                            ? 'Motion'
+                            : page === 'industrial'
+                              ? 'Equipment'
+                              : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -237,6 +245,23 @@ export default function Studio() {
             <option value="Editor">{t('Editor', '편집기')}</option>
             <option>3D</option>
           </select>
+        </div>
+      )}
+      {page === 'multiphysics' && (
+        <div className="bar">
+          {systemTabs.map(([x, k]) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(true)
+                if (innerWidth <= 850) L(false)
+              }}
+            >
+              {t(x, k)}
+            </button>
+          ))}
         </div>
       )}
       {page === 'energy' && (
@@ -522,6 +547,7 @@ export default function Studio() {
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
             {page === 'electrical' && <ElectricalLibrary tab={tab} />}
+            {page === 'multiphysics' && <MultiLibrary />}
             {page === 'energy' && <EnergyLibrary />}
             {page === 'aviation' && <AviationLibrary />}
             {page === 'transport' && <TransportLibrary />}
@@ -602,6 +628,7 @@ export default function Studio() {
           </aside>
         )}
         <div className="canvases">
+          {page === 'multiphysics' && project.system.split && <SystemGraph />}
           {page === 'energy' && project.grid.split && <EnergyMap />}
           {page === 'aviation' && project.sky.split && <AviationMap />}
           {page === 'transport' && project.mobility.split && <DispatchMap />}
@@ -630,7 +657,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'energy' && energyTabs.some(([x]) => x === tab) ? (
+            {page === 'multiphysics' && systemTabs.some(([x]) => x === tab) ? (
+              <MultiPanel tab={tab} />
+            ) : page === 'energy' && energyTabs.some(([x]) => x === tab) ? (
               <EnergyPanel tab={tab} />
             ) : page === 'aviation' && aviationTabs.some(([x]) => x === tab) ? (
               <AviationPanel tab={tab} />

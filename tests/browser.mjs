@@ -417,6 +417,37 @@ try {
         await click('태양광')
         await wait(300)
       },
+      multiphysics: async ({ p, title, click, wait }) => {
+        await title('MULTIPHYSICS')
+        await click('Motor and pump')
+        await title('Run')
+        await wait(600)
+        await title('Pause')
+        await click('Validation')
+        await p.locator('.inspector').getByText('Balance J', { exact: true }).waitFor()
+        await click('Analysis')
+        for (const k of ['JSON', 'Export CSV']) {
+          const ev = p.waitForEvent('download')
+          await p.locator('.inspector').getByText(k, { exact: true }).click()
+          await ev
+        }
+        await title('Stop')
+        await click('Closed loop')
+        await title('Run')
+        await click('Control')
+        await click('Start recording')
+        await wait(400)
+        await click('End recording')
+        await title('Pause')
+        await click('Checkpoint')
+        await title('Stop')
+        await click('Smart Factory')
+        await title('Save')
+        await title('Run')
+        await wait(900)
+        await p.locator('header select').selectOption('ko')
+        await click('솔버')
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

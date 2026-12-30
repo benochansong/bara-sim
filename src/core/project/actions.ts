@@ -74,7 +74,13 @@ export function batch(action: string) {
     const keep = (id: string) => (removed.has(id) ? '' : id)
     return edit(
       {
-        system:{...get().project.system,links:get().project.system.links.filter(e=>!removed.has(e.from)&&!removed.has(e.to)),layout:Object.fromEntries(Object.entries(get().project.system.layout).filter(([id])=>!removed.has(id)))},
+        system: {
+          ...get().project.system,
+          links: get().project.system.links.filter((e) => !removed.has(e.from) && !removed.has(e.to)),
+          layout: Object.fromEntries(
+            Object.entries(get().project.system.layout).filter(([id]) => !removed.has(id)),
+          ),
+        },
         control: {
           ...control,
           wires: control.wires.filter(
