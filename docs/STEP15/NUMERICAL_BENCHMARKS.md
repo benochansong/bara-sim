@@ -1,0 +1,3 @@
+# NUMERICAL BENCHMARKS · 15
+
+Run npm test and inspect tests/linear.mjs, calculus.mjs, mesh.mjs, analysis.mjs and numerical.mjs. Benchmarks 1–3 verify vector sum, dot 32, cross and determinant 5 with solution (1,3). 4–8 verify √2, derivative 6, integral 1/3, exponential decay and midpoint interpolation 50. 9–12 verify spectrum {2,5}, minimum (3,2), magnitude 5 and FFT peak 64 Hz at 1024 Hz sampling. FFT forward unscaled, inverse divided by N. Display divides by window sum and doubles the positive half excluding DC and Nyquist. 13–15 verify heat refinement, bar stiffness and diffusion flux. Default absolute tolerance 1e-6 except exact discrete arrays and the heat bound below.

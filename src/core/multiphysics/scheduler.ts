@@ -22,9 +22,12 @@ export class Scheduler {
     )
       throw Error('DEPENDENCY ' + task.id)
     task.init?.()
-    const floor = Math.max(0,...(task.after??[]).map(id=>this.tasks.findIndex(x=>x.id===id)+1))
-    const index=this.tasks.findIndex((x,i)=>i>=floor&&(x.priority??0)<(task.priority??0))
-    this.tasks.splice(index<0?this.tasks.length:index,0,task)
+    const floor = Math.max(
+      0,
+      ...(task.after ?? []).map((id) => this.tasks.findIndex((x) => x.id === id) + 1),
+    )
+    const index = this.tasks.findIndex((x, i) => i >= floor && (x.priority ?? 0) < (task.priority ?? 0))
+    this.tasks.splice(index < 0 ? this.tasks.length : index, 0, task)
     this.stats.set(task.id, { elapsed: 0, calls: 0, ms: 0, dt: 0, time: 0 })
   }
   advance(dt: number) {

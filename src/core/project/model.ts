@@ -1,3 +1,4 @@
+import { notebook } from '../numerical/catalog'
 import { component, system, roles } from '../multiphysics/schema'
 import { air, airKinds, sky } from '../../modules/aviation/catalog'
 import { power, powerKinds, grid } from '../../modules/energy/catalog'
@@ -138,6 +139,7 @@ export const schema = z
     date: z.number(),
     control: control.prefault({}),
     sky: sky.prefault({}),
+    numerical: notebook.prefault({}),
     system: system.prefault({}),
     grid: grid.prefault({}),
     mobility: mobility.prefault({}),

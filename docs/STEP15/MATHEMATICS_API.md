@@ -1,0 +1,3 @@
+# MATHEMATICS API · 15
+
+src/core/numerical/scalar.ts exports number[] vector operations, real polynomial coefficients in ascending order and absolute, relative and percentage errors. A zero reference returns null relative error. Cross products require 3 components. Unit vectors require positive length. signals.ts supplies rectangular and polar Complex, filters and transforms. data.ts supplies population and sample statistics, interpolants including natural splines and QR regression. Do not infer causality or extrapolate interpolants. The restricted parser accepts up to 512 characters, 160 tokens and depth 24. Write multiplication explicitly.

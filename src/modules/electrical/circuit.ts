@@ -26,7 +26,7 @@ export function conducting(o: Component, coils: Set<string>, trips: Set<string>)
     return contact(k === 'Normally Closed Contact', p.coil ? coils.has(p.coil) : p.switch)
   return k === 'Emergency Stop Switch' ? !p.switch : p.switch
 }
-import {solveMatrix} from '../../core/numerical/scalar'
+import { solveMatrix } from '../../core/numerical/scalar'
 export type Reading = { v: number; i: number; w: number; r: number; active: boolean }
 export function circuit(
   parts: Component[],

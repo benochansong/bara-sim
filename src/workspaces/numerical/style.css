@@ -1,0 +1,151 @@
+.numerical {
+  padding: 16px;
+  --accent: #4cdec4;
+}
+.numerical h2,
+.numerical h3 {
+  margin: 7px 0;
+  font-weight: 550;
+}
+.numerical h2 {
+  font-size: 19px;
+}
+.numerical h3 {
+  font-size: 14px;
+}
+.nrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ntabs {
+  margin: 12px 0 16px;
+  border-block: 1px solid #243348;
+  padding: 6px 0;
+  gap: 1px;
+}
+.ntabs button {
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.ngrid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) minmax(225px, 23%);
+  gap: 12px;
+  align-items: start;
+}
+.ngrid section {
+  min-width: 0;
+  padding: 15px;
+}
+.numerical p,
+.numerical small {
+  font-size: 12px;
+  color: #92a9c5;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ngrid select,
+.ngrid input,
+.ngrid textarea {
+  width: 100%;
+  min-width: 0;
+  font:
+    13px Consolas,
+    monospace;
+  padding: 8px;
+  background: #091320;
+  color: #d3e6fc;
+  border: 1px solid #293b51;
+  border-radius: 4px;
+  resize: vertical;
+}
+.ngrid select {
+  font-family: inherit;
+}
+.nparam {
+  display: grid;
+  grid-template-columns: minmax(46px, 30%) 1fr;
+  align-items: center;
+  color: #a9bed7;
+  gap: 7px;
+  margin: 10px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.numerical pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 58vh;
+  overflow: auto;
+  color: #8ce4d5;
+  font:
+    13px/1.65 Consolas,
+    monospace;
+}
+.graphplot {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #081321;
+  margin: 10px auto;
+  border-radius: 6px;
+  max-height: 48vh;
+}
+.graphplot text {
+  font:
+    12px Consolas,
+    monospace;
+  fill: #adbfda;
+}
+.nresults {
+  overflow: auto;
+}
+.nresults > * {
+  display: grid;
+  grid-template-columns: 1.1fr 1.55fr 0.55fr 0.55fr 1fr;
+  gap: 5px;
+  font-size: 12px;
+  text-align: left;
+  padding: 9px 5px;
+  width: 100%;
+  min-width: 410px;
+}
+.nresults > div {
+  color: #859fbf;
+}
+.nintro {
+  padding: 17% 8%;
+  text-align: center;
+  border: 1px dashed #29445a;
+  margin: 15px 0;
+  background: radial-gradient(ellipse, #12273c, #0a1422);
+}
+.nintro b,
+.nfile {
+  color: var(--accent);
+}
+.nfile {
+  cursor: pointer;
+}
+@media (max-width: 1120px) {
+  .ngrid {
+    grid-template-columns: 235px minmax(0, 1fr);
+  }
+  .ngrid section:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 750px) {
+  .ngrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .ngrid section {
+    width: 100%;
+  }
+  .numerical {
+    padding: 8px;
+  }
+}

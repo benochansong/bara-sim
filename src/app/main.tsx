@@ -32,6 +32,7 @@ import {
 import { blank } from '../core/project/model'
 import { Home, Info, Recent } from '../components/Home'
 import '../styles/app.css'
+const Numerical = lazy(() => import('../workspaces/numerical/Workspace'))
 const Workspace = lazy(() => import('../components/Studio'))
 function Language() {
   const { ko } = useEditor()
@@ -131,7 +132,7 @@ function App() {
         </button>
         <button
           title={t('Pause', '일시정지')}
-          disabled={run !== 'running'}
+          disabled={page === 'numerical' || run !== 'running'}
           onClick={() => set({ run: 'paused' })}
         >
           <Pause fill="currentColor" />
@@ -174,7 +175,7 @@ function App() {
         </nav>
         {studio ? (
           <Suspense fallback={<main>…</main>}>
-            <Workspace />
+            {page === 'numerical' ? <Numerical key={project.id} /> : <Workspace />}
           </Suspense>
         ) : (
           <>

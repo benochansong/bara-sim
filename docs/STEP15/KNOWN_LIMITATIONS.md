@@ -1,0 +1,3 @@
+# KNOWN LIMITATIONS · 15
+
+Small educational models. Dense work capped at 1024 per dimension. Heatmaps and long histories are sampled, JSON summaries may truncate at 29000 characters. Plots break at sampled undefined points and may miss poles. Matrix and field editors use text inputs. No general high-index DAE, automatic unstructured meshing, general nonlinear regression, multiobjective optimization, generic unit inference, ILU, GPU or WASM solver. Advanced visualization and full cross-domain replacement remain open. The shared circuit elimination, scheduler callback and seed generator provide initial integration. Numerical examples do not certify native domain models. Some technical labels and diagnostics remain in English.

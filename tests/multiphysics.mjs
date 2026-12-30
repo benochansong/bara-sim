@@ -38,9 +38,17 @@ try {
   assert.equal(calls, 1)
   assert.throws(() => bus.publish('a:w', { ...v, source: 'b' }))
   assert.throws(() => bus.request('unknown', 'V'))
-  const order=new Scheduler()
-  for(const [id,priority,after] of [['a',0,[]],['b',2,[]],['c',5,['a']]])order.register({id,priority,after,period:0,step:()=>{}})
-  assert.deepEqual(order.tasks.map(x=>x.id),['b','a','c'])
+  const order = new Scheduler()
+  for (const [id, priority, after] of [
+    ['a', 0, []],
+    ['b', 2, []],
+    ['c', 5, ['a']],
+  ])
+    order.register({ id, priority, after, period: 0, step: () => {} })
+  assert.deepEqual(
+    order.tasks.map((x) => x.id),
+    ['b', 'a', 'c'],
+  )
   const scheduler = new Scheduler()
   for (const period of [0.01, 0.05, 1])
     scheduler.register({ id: String(period), period, step: () => {} })

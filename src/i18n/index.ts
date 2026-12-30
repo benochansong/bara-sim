@@ -1,5 +1,6 @@
 import {
   Network,
+  Sigma,
   Home,
   Box,
   Cog,
@@ -29,6 +30,7 @@ export const icons = {
   aviation: Plane,
   energy: Leaf,
   multiphysics: Network,
+  numerical: Sigma,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -61,6 +63,7 @@ export const names = [
   '항공 및 UAM',
   '에너지 시스템',
   '통합 다중물리',
+  '수치해석',
   '분석',
   '설정',
 ]
@@ -115,5 +118,6 @@ export const available: Page[] = [
   'robotics',
   'electrical',
   'multiphysics',
+  'numerical',
   'analytics',
 ]

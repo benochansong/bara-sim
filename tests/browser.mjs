@@ -448,6 +448,32 @@ try {
         await p.locator('header select').selectOption('ko')
         await click('솔버')
       },
+      numerical: async ({ p, title, click, wait }) => {
+        await title('NUMERICAL')
+        await click('Calculate')
+        await p.locator('.nresults button').waitFor()
+        await p.locator('[aria-label=Preset]').selectOption('3')
+        await click('Compare')
+        await p.locator('.nresults button').nth(5).waitFor()
+        assert.equal(await p.locator('.nresults button').filter({ hasText: 'CONVERGED' }).count(), 6)
+        await title('Save')
+        const ev = p.waitForEvent('download')
+        await click('CSV')
+        await ev
+        await p.locator('[aria-label=Preset]').selectOption('21')
+        await p.locator('input[aria-label=n]').fill('256')
+        await title('Run')
+        await title('Stop')
+        await p.getByText('CANCELLED', { exact: true }).waitFor()
+        await p.locator('[aria-label=Preset]').selectOption('8')
+        await click('Calculate')
+        await p.locator('.graphplot').waitFor()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('결과 상세').waitFor()
+        await p.setViewportSize({ width: 390, height: 820 })
+        assert.ok(await p.locator('.numerical').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')
