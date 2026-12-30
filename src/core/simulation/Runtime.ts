@@ -1,0 +1,55 @@
+import * as T from 'three'
+import {create} from 'zustand'
+import {get,set} from '../../stores/editor'
+import {Physics,ready,type Sample} from '../physics/Physics'
+import {dispose} from '../rendering/geometry'
+export const live=create<{data:Sample[],loaded:boolean}>(()=>({data:[],loaded:false}))
+let loaded=false
+ready.then(()=>{loaded=true;live.setState({loaded})})
+export let active:Runtime|undefined
+export class Runtime{
+physics?:Physics
+tracked="";clock=0;acc=0;last=performance.now();sampleTime=-1;debugTime=-1
+overlay=new T.Group()
+nodes:Map<string,T.Object3D>
+project=get().project
+constructor(scene:T.Scene,nodes:Map<string,T.Object3D>){this.nodes=nodes;scene.add(this.overlay);active=this}
+reset(){this.physics?.free();this.physics=undefined;this.clock=this.acc=0;this.sampleTime=this.debugTime=-1;this.clear();live.setState({data:[]})}
+destroy(){this.reset();this.overlay.removeFromParent();if(active===this)active=undefined}
+clear(){for(const n of [...this.overlay.children])dispose(n)}
+ensure(){if(!loaded)return
+const p=get().project
+if(!this.physics)this.physics=new Physics(p)
+else if(this.project!==p)this.physics.configure(p)
+this.project=p;return this.physics}
+single(){set({run:'paused'});this.tick(true)}
+tick(single=false){
+const now=performance.now(),elapsed=Math.min(.2,(now-this.last)/1000);this.last=now
+const {project,run,selection}=get(),w=project.world,id=selection.at(-1)??project.objects[0]?.id
+if(id!==this.tracked){this.tracked=id;live.setState({data:[]});this.sampleTime=-1}
+if(run==='ready'){if(this.physics)this.reset();return}
+const ph=this.ensure();if(!ph)return
+if(run==='running')this.acc+=elapsed*w.speed
+if(single)this.acc=w.dt
+let count=0
+while(this.acc>=w.dt&&count++<100){
+if(w.enabled)ph.step(w.dt,w.debug.includes('Contacts'))
+this.clock+=w.dt;this.acc-=w.dt}
+if(w.enabled)ph.bodies.forEach((b,k)=>{const n=this.nodes.get(k);if(n){n.position.copy(b.translation());n.quaternion.copy(b.rotation())}})
+if(this.clock-this.sampleTime>=.08||single||this.sampleTime<0){
+this.sampleTime=this.clock
+const sample:Sample={Time:this.clock,...ph.sample(id)}
+live.setState(s=>({data:[...s.data.slice(-1199),sample]}))}
+if(w.debug.length&&now-this.debugTime>75){this.debugTime=now;this.draw(ph,w.debug)}else if(!w.debug.length&&this.overlay.children.length)this.clear()}
+draw(ph:Physics,flags:string[]){
+this.clear()
+const lines=(a:Float32Array|number[],color:number)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(a,3));this.overlay.add(new T.LineSegments(geo,new T.LineBasicMaterial({color,depthTest:false,transparent:true})))}
+const dot=(p:T.Vector3Like,color:number)=>{const n=new T.Mesh(new T.SphereGeometry(.055,8,6),new T.MeshBasicMaterial({color,depthTest:false,transparent:true}));n.position.copy(p);this.overlay.add(n)}
+if(flags.includes('Colliders'))lines(ph.world.debugRender().vertices,0x3ee598)
+if(flags.includes('Contacts'))ph.contacts.forEach(v=>dot(v,0xff2222))
+ph.bodies.forEach((b,id)=>{const pos=new T.Vector3().copy(b.translation()),p=ph.config.get(id)!.physics
+if(flags.includes('Center'))dot(b.worldCom(),0xffaa00)
+function arrow(name:string,v:T.Vector3Like,c:number){const d=new T.Vector3().copy(v),l=d.length();if(flags.includes(name)&&l)return new T.ArrowHelper(d.normalize(),pos,Math.min(4,l*.3),c)}
+for(const a of [arrow('Velocity',b.linvel(),0x4affff),arrow('Force',b.userForce(),0xffaa22),arrow('Gravity',new T.Vector3().copy(ph.world.gravity).multiplyScalar(p.gravityScale),0xff5577)])if(a)this.overlay.add(a)
+const target=ph.bodies.get(p.target)
+if(flags.includes('Joints')&&target)lines([...pos.toArray(),...new T.Vector3().copy(target.translation()).toArray()],0xffff00)})}}

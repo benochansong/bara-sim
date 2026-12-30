@@ -17,7 +17,7 @@ set({past:[...past.slice(-49),project],project:{...project,...p},selection,futur
 export function history(redo=false){const {past,future,project}=get(),list=redo?future:past
 if(list.length)set({project:list.at(-1)!,selection:[],run:'ready',past:redo?[...past,project]:past.slice(0,-1),future:redo?future.slice(0,-1):[...future,project]})}
 export function save(){
-try{const p=schema.parse({...get().project,date:Date.now()}),recent=[p,...read().filter(x=>x.id!==p.id)]
+try{const p={...get().project,date:Date.now()};schema.parse(p);const recent=[p,...read().filter(x=>x.id!==p.id)]
 localStorage.setItem(key,JSON.stringify(recent));set({project:p,saved:p,recent,error:false});return true}catch{set({error:true});return false}}
 export function openProject(p:Project,create=false){
 const {project,saved,past,ko}=get()

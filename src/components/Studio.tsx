@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {MousePointer2,Move,Rotate3D,Scaling,Focus,Grid3X3,Axis3D,Camera,PanelLeft,PanelRight,Copy,Trash2,Eye,EyeOff,Scan,Magnet,Download,Upload,Lock,Unlock} from 'lucide-react'
+import {Controls,PhysicsPanel,Experiments} from './PhysicsPanel'
+import {Analysis} from './Analysis'
 import {Stage,type Tool} from '../core/rendering/Stage'
 import {get,set,useEditor,useT,history} from '../stores/editor'
 import {basic,type Item} from '../core/project/model'
@@ -18,6 +20,7 @@ return <><h3>{t('Object','객체')} · {o.kind}</h3><small>{o.id}</small>
 <h3>{t('Material','재질')}</h3><input aria-label="Color" type="color" value={o.color} onChange={e=>change(o,{color:e.target.value})}/>
 {(['roughness','metalness','opacity'] as const).map((k,i)=><Num key={k} name={t(k,['거칠기','금속성','불투명도'][i])} value={o[k]} min={0} max={1} on={v=>change(o,{[k]:v})}/>)}</fieldset></>}
 export default function Studio(){
+const [tab,tabTo]=useState('Object')
 const el=useRef<HTMLDivElement>(null),ref=useRef<Stage|null>(null),file=useRef<HTMLInputElement>(null)
 const [stats,report]=useState(''),[left,L]=useState(innerWidth>850),[right,R]=useState(innerWidth>850),[tool,choose]=useState<Tool>('select'),[failed,fail]=useState(false)
 const {project,selection,page}=useEditor(),t=useT(),o=useSelected(),v=project.view
@@ -37,12 +40,12 @@ return <div className="studio">
 {([['grid',Grid3X3],['axis',Axis3D],['snap',Magnet]] as const).map(([k,I])=><button key={k} title={k} className={v[k]?'active':''} onClick={()=>camera({[k]:!v[k]})}><I/></button>)}
 <select aria-label="Camera" value="" onChange={e=>view(e.target.value)}><option disabled value="">{v.ortho?'Orthographic':'Perspective'}</option>{['front','top','side','perspective','ortho','reset'].map((x,i)=><option key={x} value={x}>{t(x,['정면','위','측면','원근','직교','초기화'][i])}</option>)}</select>
 <button title="PNG" onClick={()=>view('png')}><Camera/></button><button title="Export JSON" onClick={()=>download(project.name+'.json',JSON.stringify(project,null,2))}><Download/></button><button title="Import JSON" onClick={()=>file.current?.click()}><Upload/></button><input hidden type="file" ref={file} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importFile(f);e.target.value=''}}/>
-<span className="grow"/><button title="Inspector" onClick={()=>R(!right)}><PanelRight/></button></div>
+<Controls/><span className="grow"/><button title="Inspector" onClick={()=>R(!right)}><PanelRight/></button></div>
 <div className="body">
 {left&&<aside className="library"><h3>{t('Object Library','객체 라이브러리')}</h3><details open><summary>{t('Basic objects','기본 객체')}</summary><div className="parts">{basic.map((x,i)=><button key={x} onClick={()=>add(x)}>{t(x,['상자','구','원통','원뿔','원환','평면','캡슐'][i])}</button>)}</div></details>
-<h3>{t('Scene Hierarchy','장면 계층')} · {project.objects.length}</h3>
+<Experiments/><h3>{t('Scene Hierarchy','장면 계층')} · {project.objects.length}</h3>
 <div className="bar">{([['copy',Copy],['delete',Trash2],['hide',EyeOff],['show',Eye]] as const).map(([a,I])=><button key={a} title={a} onClick={()=>batch(a)}><I/></button>)}<button onClick={()=>batch('all')}>{t('All','전체')}</button></div>
 {project.objects.map(x=><div key={x.id} className={'tree '+(selection.includes(x.id)?'active':'')}><button onClick={e=>select(x.id,e.shiftKey||e.ctrlKey)}>{x.name}</button><button onClick={()=>change(x,{locked:!x.locked})}>{x.locked?<Lock/>:<Unlock/>}</button><button onClick={()=>change(x,{visible:!x.visible})}>{x.visible?<Eye/>:<EyeOff/>}</button></div>)}</aside>}
 <div className="viewport" ref={el}>{failed&&<p>{t('WebGL 2 required','WebGL 2가 필요합니다')}</p>}<div className="hud">{page.toUpperCase()}　/　{tool}　·　{o?.name||'—'}　({selection.length}/{project.objects.length})　{stats}</div></div>
-{right&&<aside className="inspector"><h3>{t('Inspector','속성')}</h3>{o?<Inspector key={o.id} o={o}/>:<p>{t('Select an object to edit its properties.','속성을 편집할 객체를 선택하세요.')}</p>}</aside>}
+{right&&<aside className="inspector"><div className="bar">{['Object','Physics','Analysis'].map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>tabTo(x)}>{t(x,['속성','물리','분석'][i])}</button>)}</div>{tab==='Physics'?<PhysicsPanel/>:tab==='Analysis'?<Analysis/>:o?<Inspector key={o.id} o={o}/>:<p>{t('Select an object to edit its properties.','속성을 편집할 객체를 선택하세요.')}</p>}</aside>}
 </div></div>}

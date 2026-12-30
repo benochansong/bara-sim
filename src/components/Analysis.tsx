@@ -1,0 +1,13 @@
+import {useState} from 'react'
+import {LineChart,Line,XAxis,YAxis,Tooltip} from 'recharts'
+import {live} from '../core/simulation/Runtime'
+import {download} from '../core/project/actions'
+import {useT} from '../stores/editor'
+export function Analysis(){
+const data=live(s=>s.data),[key,choose]=useState('Speed m/s'),t=useT(),row=data.at(-1),keys=Object.keys(row??{}),metric=keys.includes(key)?key:keys[1]
+if(!row)return <p>{t('Run or step to collect samples.','실행하거나 한 단계 진행하세요.')}</p>
+return <><h3>{t('Live data','실시간 데이터')} · SI</h3>
+<select value={metric} onChange={e=>choose(e.target.value)}>{keys.slice(1).map(k=><option key={k}>{k}</option>)}</select>
+<LineChart width={248} height={160} data={data.slice(-200)}><XAxis dataKey="Time" type="number" domain={['dataMin','dataMax']} tickFormatter={v=>v.toFixed(1)+'s'}/><YAxis width={48} tickFormatter={v=>Number(v.toPrecision(3)).toString()}/><Line dataKey={metric} dot={false} isAnimationActive={false} stroke="#39c8ff"/><Tooltip contentStyle={{background:'#102030'}}/></LineChart>
+<button onClick={()=>{const fields=Array.from(new Set(data.flatMap(x=>Object.keys(x))));download('samples.csv',[fields.join(','),...data.map(x=>fields.map(k=>x[k]).join(','))].join('\n'))}}>{t('Export CSV','CSV 내보내기')}</button>
+<dl>{keys.map(k=><div style={{display:'contents'}} key={k}><dt>{k}</dt><dd>{Number(row[k].toFixed(4))}</dd></div>)}</dl><small>{t('Translational energy only. Potential zero at world origin. Acceleration by velocity difference.','병진 운동 에너지 기준. 위치 에너지 기준점은 원점이며 가속도는 속도 차분값입니다.')}</small></>}

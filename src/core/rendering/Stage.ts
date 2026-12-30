@@ -1,3 +1,4 @@
+import {Runtime} from '../simulation/Runtime'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {TransformControls} from 'three/addons/controls/TransformControls.js'
@@ -16,6 +17,7 @@ cam:T.PerspectiveCamera|T.OrthographicCamera=this.perspective
 grid=new T.GridHelper(200,200,0x496887,0x25354a)
 axes=new T.AxesHelper(3)
 nodes=new Map<string,T.Object3D>()
+runtime=new Runtime(this.scene,this.nodes)
 boxes:T.BoxHelper[]=[]
 orbit:OrbitControls
 gizmo:TransformControls
@@ -55,7 +57,8 @@ let hit:T.Object3D|undefined=ray.intersectObjects([...this.nodes.values()].filte
 while(hit&&hit.parent!==this.scene)hit=hit.parent??undefined
 if(hit)select(hit.userData.id,e.shiftKey||e.ctrlKey);else set({selection:[]})})
 this.resize=new ResizeObserver(()=>this.size());this.resize.observe(el)
-this.unsub=useEditor.subscribe((s,old)=>{if(s.project.view!==old.project.view)this.restore()
+this.unsub=useEditor.subscribe((s,old)=>{if(s.run==='ready'&&old.run!=='ready')this.runtime.reset()
+if(s.project.view!==old.project.view)this.restore()
 if(s.project.objects!==old.project.objects||s.selection!==old.selection||s.run!==old.run)this.sync()})
 this.restore();this.sync();this.loop()
 }
@@ -97,10 +100,10 @@ loop=()=>{
 this.frame=requestAnimationFrame(this.loop)
 if(this.goal){this.cam.position.lerp(this.goal.eye,.2);this.orbit.target.lerp(this.goal.target,.2)
 if(this.cam.position.distanceTo(this.goal.eye)<.001&&this.orbit.target.distanceTo(this.goal.target)<.001){this.goal=undefined;this.storeView()}}
-this.orbit.update();this.boxes.forEach(b=>b.update())
+this.orbit.update();this.runtime.tick();this.boxes.forEach(b=>b.update())
 this.renderer.render(this.scene,this.cam)
 this.frames++;const now=performance.now();if(now-this.last>500){set({fps:Math.round(1000*this.frames/(now-this.last))});this.frames=0;this.last=now
 let v=0,t=0;this.nodes.forEach(n=>n.traverse(c=>{if(c instanceof T.Mesh){const count=c.geometry.attributes.position.count;v+=count;t+=(c.geometry.index?.count??count)/3}}))
 this.stats('V '+v+'   △ '+t+'   ◉ '+this.cam.position.toArray().map(x=>x.toFixed(1)).join(', '))}}
-destroy(){cancelAnimationFrame(this.frame);this.resize.disconnect();this.unsub();this.orbit.dispose();this.gizmo.detach();this.gizmo.dispose();dispose(this.scene);this.renderer.dispose();this.renderer.domElement.remove()}
+destroy(){this.runtime.destroy();cancelAnimationFrame(this.frame);this.resize.disconnect();this.unsub();this.orbit.dispose();this.gizmo.detach();this.gizmo.dispose();dispose(this.scene);this.renderer.dispose();this.renderer.domElement.remove()}
 }
