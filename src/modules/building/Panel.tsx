@@ -51,10 +51,15 @@ function frame() {
 function load(i: number) {
   const p = preset(i)
   set({ run: 'ready' })
-  edit({ objects: p.objects, climate: p.climate, control: p.control, fluid: p.fluid }, [p.objects[0].id])
+  edit(
+    { training: p.training, objects: p.objects, climate: p.climate, control: p.control, fluid: p.fluid },
+    [p.objects[0].id],
+  )
   frame()
 }
+import { useTerm } from '../../i18n/terms'
 export function BuildingLibrary() {
+  const term = useTerm()
   const t = useT(),
     { project: p } = useEditor(),
     c = p.climate,
@@ -89,7 +94,7 @@ export function BuildingLibrary() {
           </summary>
           {group.map((k) => (
             <button key={k} onClick={() => insert(k)}>
-              + {k}
+              + {term(k)}
             </button>
           ))}
         </details>
@@ -125,7 +130,7 @@ export function BuildingLibrary() {
         <summary>{t('Presets · replace scene', '예제 · 장면 교체')}</summary>
         {presets.map((name, i) => (
           <button key={name} onClick={() => load(i)}>
-            {name}
+            {term(name)}
           </button>
         ))}
       </details>
@@ -178,7 +183,14 @@ export function Plan() {
             stroke={selection.includes(o.id) ? '#fff' : o.color}
             strokeWidth=".047"
           />
-          <title>{o.name}</title><text display={selection.includes(o.id)?'inline':'none'} fill="white" fontSize=".41" textAnchor="middle" y={-o.scale[2] / 2 - 0.13}>
+          <title>{o.name}</title>
+          <text
+            display={selection.includes(o.id) ? 'inline' : 'none'}
+            fill="white"
+            fontSize=".41"
+            textAnchor="middle"
+            y={-o.scale[2] / 2 - 0.13}
+          >
             {o.name} · {o.scale[0].toFixed(1)}×{o.scale[2].toFixed(1)}m
           </text>
         </g>

@@ -334,6 +334,57 @@ try {
         await title('Save')
         await wait(350)
       },
+      safety: async ({ p, title, click, wait }) => {
+        await title('SAFETY')
+        await click('Mechanical Workshop Safety')
+        await click('Risk Assessment')
+        await click('Identified')
+        await p.getByLabel('After L', { exact: true }).fill('2')
+        await p.getByText(/20 → 10/).waitFor()
+        await p.locator('.inspector').getByText('+ Interlocked Guard', { exact: true }).click()
+        await click('Open / triggered')
+        await title('Run')
+        await p.getByText(/■ Interlock/).waitFor()
+        await click('Open / triggered')
+        await wait(160)
+        assert(await p.getByText(/■ Interlock/).isVisible())
+        await click('Reset & restart')
+        await click('E-STOP')
+        await p.getByText(/■ E-STOP/).waitFor()
+        await click('Release')
+        await title('Stop')
+        await click('PPE')
+        await p
+          .locator('.inspector')
+          .getByRole('button', { name: /Factory Worker ·/ })
+          .click()
+        await p.locator('.inspector').getByText('Safety Helmet', { exact: true }).last().click()
+        await click('Chemical')
+        await p.locator('img[alt="Oxidizer"]').waitFor()
+        await click('Electrical')
+        await click('Identify sources')
+        await click('Training')
+        await click('JSA · Job steps')
+        await click('+ JSA')
+        await click('Exam')
+        await click('20')
+        await click('Next')
+        await click('Analysis')
+        for (const ext of ['HTML', 'JSON', 'CSV']) {
+          const event = p.waitForEvent('download')
+          await p.locator('.inspector').getByText(ext, { exact: true }).click()
+          const file = await event
+          assert(file.suggestedFilename().endsWith(ext.toLowerCase()))
+        }
+        await click('Fire Evacuation Training')
+        await click('Fire')
+        await title('Run')
+        await wait(750)
+        await title('Pause')
+        await title('Save')
+        await p.locator('header select').selectOption('ko')
+        await click('위험성평가')
+      },
       building: async ({ p, title, click, wait }) => {
         await title('BUILDING')
         await click('Small Data Center')
@@ -378,13 +429,11 @@ try {
             { uri: 'data:application/octet-stream;base64,' + pos.toString('base64'), byteLength: 36 },
           ],
         }
-        await p
-          .locator('[accept=".glb,.gltf"]')
-          .setInputFiles({
-            name: 'triangle.gltf',
-            mimeType: 'model/gltf+json',
-            buffer: Buffer.from(JSON.stringify(gltf)),
-          })
+        await p.locator('[accept=".glb,.gltf"]').setInputFiles({
+          name: 'triangle.gltf',
+          mimeType: 'model/gltf+json',
+          buffer: Buffer.from(JSON.stringify(gltf)),
+        })
         await p.locator('.tree').filter({ hasText: 'CAD Model' }).first().waitFor()
         await title('Save')
         await p.locator('header select').selectOption('ko')
@@ -392,6 +441,12 @@ try {
       },
       robotics: async ({ p, title, click, wait }) => {
         await title('ROBOTICS')
+        await p.locator('[accept=".urdf"]').setInputFiles({
+          name:'arm.urdf',
+          mimeType:'application/xml',
+          buffer:Buffer.from('<robot name="arm"><link name="base"/><link name="arm"/><joint name="Axis1" type="revolute"><origin xyz="0 1 0" rpy="0 0 0"/><axis xyz="0 0 1"/><parent link="base"/><child link="arm"/><limit lower="-1" upper="1" velocity="1"/></joint></robot>')
+        })
+        await p.getByLabel('Axis1 °',{exact:true}).waitFor()
         await click('Cartesian Pick and Place')
         await click('Joint')
         await p.getByLabel('J1 m', { exact: true }).fill('0.1')
@@ -445,6 +500,7 @@ try {
       },
     }
     for (const [name, test] of Object.entries(tests)) {
+      if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) continue
       const p = await b.newPage({ viewport: { width: 1440, height: 940 } }),
         errors = []
       p.on('pageerror', (e) => errors.push(e.message))

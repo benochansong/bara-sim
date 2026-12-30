@@ -1,4 +1,5 @@
 import { label } from '../i18n'
+import { SafetyLibrary, SafetyPanel, safetyTabs, Trip } from '../modules/safety/Panel'
 import { BuildingLibrary, BuildingPanel, buildingTabs, Plan } from '../modules/building/Panel'
 import { RobotLibrary, RobotPanel, robotTabs } from '../modules/robotics/Panel'
 import { ElectricalLibrary, ElectricalPanel, Safety } from '../modules/electrical/Panel'
@@ -137,21 +138,23 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'building'
-        ? 'Building'
-        : page === 'robotics'
-          ? 'Robot'
-          : page === 'electrical'
-            ? 'Circuit'
-            : page === 'fluid'
-              ? 'Piping'
-              : page === 'analytics'
-                ? 'Analysis'
-                : page === 'mechanical'
-                  ? 'Motion'
-                  : page === 'industrial'
-                    ? 'Equipment'
-                    : 'Object',
+      page === 'safety'
+        ? 'Safety'
+        : page === 'building'
+          ? 'Building'
+          : page === 'robotics'
+            ? 'Robot'
+            : page === 'electrical'
+              ? 'Circuit'
+              : page === 'fluid'
+                ? 'Piping'
+                : page === 'analytics'
+                  ? 'Analysis'
+                  : page === 'mechanical'
+                    ? 'Motion'
+                    : page === 'industrial'
+                      ? 'Equipment'
+                      : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -219,6 +222,24 @@ export default function Studio() {
             <option value="Editor">{t('Editor', '편집기')}</option>
             <option>3D</option>
           </select>
+        </div>
+      )}
+      {page === 'safety' && (
+        <div className="bar">
+          <Trip />
+          {safetyTabs.map(([x, k]) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(true)
+                if (innerWidth <= 850) L(false)
+              }}
+            >
+              {t(x, k)}
+            </button>
+          ))}
         </div>
       )}
       {page === 'building' && (
@@ -434,6 +455,7 @@ export default function Studio() {
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
             {page === 'electrical' && <ElectricalLibrary tab={tab} />}
+            {page === 'safety' && <SafetyLibrary />}
             {page === 'building' && <BuildingLibrary />}
             {page === 'robotics' && <RobotLibrary />}
             {page === 'fluid' && <FluidLibrary tab={tab} />}
@@ -535,7 +557,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'building' && buildingTabs.some(([x]) => x === tab) ? (
+            {page === 'safety' && safetyTabs.some(([x]) => x === tab) ? (
+              <SafetyPanel tab={tab} capture={() => ref.current?.capture() ?? ''} />
+            ) : page === 'building' && buildingTabs.some(([x]) => x === tab) ? (
               <BuildingPanel tab={tab} />
             ) : page === 'robotics' && robotTabs.some(([x]) => x === tab) ? (
               <RobotPanel tab={tab} />

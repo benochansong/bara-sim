@@ -94,4 +94,14 @@ npm run test:browser
 - 에너지 경계는 모든 열구역입니다. Power ratio는 순간비이고 PUE는 같은 기간의 누적 시설 에너지와 IT 에너지 비입니다. 분모가 0이면 표시하지 않습니다. 비용과 탄소는 사용자 계수 기반 추정이며 24시간과 30일 수치는 기간 평균 외삽입니다. 다른 모듈의 전력은 포함하지 않습니다. CAD는 외부 참조 없는 GLB/GLTF의 최대 10만 삼각형을 정적 메시로 변환합니다. 재질·BIM·열구역 자동 복원과 BARA CAD 호환은 미검증입니다.
 - tests/building.mjs는 기본 절대오차 10⁻⁶, 노점 0.03 °C, 절대습도비 0.00002 kg/kg, 1초와 5초 간격의 10분 후 온도 편차 0.05 °C를 허용합니다. 시험 장면은 교육용이며 실제 안전·설계·에너지 인증에 사용할 수 없습니다.
 
-나머지 4개 분야는 준비 화면만 제공합니다. 이 프로젝트는 설계 인증이나 실설비 제어용으로 검증되지 않았습니다.
+## STEP 10 · Industrial Safety
+
+- Safety에서 Mechanical Workshop Safety를 선택하고 Run을 누릅니다. 작업자가 위험 구역에 진입하면 STEP 03~09의 가상 설비 진행을 전역 정지합니다. Stop으로 초기화하고 위험점을 선택해 Interlocked Guard를 연결하세요. 닫힌 방호장치가 지정 반경 안에 있으면 작업자 접근이 제한됩니다. 문 열림 또는 E-STOP은 정지 상태를 유지합니다. 원인을 해제한 후 Reset & restart로 처음부터 실행합니다. 가상 PLC 정지 신호도 함께 적용합니다. 이 동작은 [OSHA 기계 방호 개요](https://www.osha.gov/machine-guarding)를 참고한 교육 시나리오입니다.
+- PPE에서 작업자를 선택합니다. 착용 상태를 바꿔도 위험점은 남습니다. [NIOSH 통제 우선순위](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html)에 따라 제거, 대체, 공학적 대책, 관리적 대책과 보호구를 비교합니다. Risk Assessment에서 발견 여부, 감소대책과 검토 상태를 기록합니다. 점수는 사용자가 평가한 가능성 × 중대성입니다. 장치 설치만으로 점수가 내려가지 않습니다.
+- 건설 장면은 바닥, 개구부 주변, 비계와 사다리의 배치 및 가상 낙하물 예제입니다. [추락 예방 개념](https://www.osha.gov/fall-protection)과 가상 접근 제한을 다루며 내하력, 앵커, 인양 적합성을 판정하지 않습니다. 화물 경로는 Training Load의 경유점으로 편집합니다.
+- Electrical은 가상 회로와 [에너지 차단 개념](https://www.osha.gov/control-hazardous-energy)을 결합한 7단계 확인 훈련입니다. Chemical은 [OSHA가 Public Domain으로 공개한 기호 9개](https://www.osha.gov/hazcom/pictograms)를 원본 순서로 public/ghs에 보관합니다. [SDS 16개 항목](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200AppD)은 목차와 공급자 자료 참조를 제공합니다. [밀폐공간](https://www.osha.gov/confined-spaces) 값은 가상 입력으로 출입이나 구조 가능 여부를 판단하지 않습니다.
+- Fire Evacuation Training은 두 작업자가 통행 금지 구역을 피해 출구와 집결지로 이동합니다. 통행 조건을 바꾸면 경로를 다시 찾습니다. [대피 및 인원 확인 개념](https://www.osha.gov/etools/evacuation-plans-procedures/eap/elements)을 다루며 연기, 화재 성장, 군중 흐름은 해석하지 않습니다. Noise Meter는 시간 가중 에너지 평균 Leq입니다. 자세와 반복 작업은 설계 비교를 위한 표시입니다.
+- Training에서 10개 구역의 시점을 선택하거나 실행 중 첫 작업자를 따라갑니다. 학습 목표, 과정, JSA, 원인 분석, 자체 퀴즈, 법령 참고 버전을 편집합니다. Exam에는 독자 제작 문제 22개와 오답 확인이 있습니다. Analysis의 HTML은 인쇄용이며 JSON에는 장면 캡처가 포함됩니다. CSV는 수치와 기록을 평탄화합니다. PDF 파일 직접 생성은 제공하지 않습니다. 저장된 점검·학습 결과는 실제 이수증이나 법적 효력이 있는 인증서가 아닙니다.
+- tests/safety.mjs는 작업자와 장치 생성, 위험점, 연동 정지, 접근 제한, 대피 성공과 실패, 평가, JSA, 보고서 및 호환성을 확인합니다. [STEP 08~10 세부 검증 기록](./STEP08-10.md)에 실험 범위와 제한을 정리했습니다.
+
+나머지 3개 분야는 준비 화면만 제공합니다. 이 프로젝트는 설계 인증이나 실설비 제어용으로 검증되지 않았습니다.

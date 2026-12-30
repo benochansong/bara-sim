@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node tests/models.mjs && node tests/fluid.mjs && node tests/electrical.mjs && node tests/robotics.mjs && node tests/building.mjs",
+    "test": "node tests/models.mjs && node tests/fluid.mjs && node tests/electrical.mjs && node tests/robotics.mjs && node tests/building.mjs && node tests/safety.mjs",
     "test:browser": "node tests/browser.mjs",
     "check": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",

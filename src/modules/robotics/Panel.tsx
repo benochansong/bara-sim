@@ -25,10 +25,14 @@ export const robotTabs = [
 function preset(i: number) {
   const p = example(i)
   set({ run: 'ready' })
-  edit({ objects: p.objects, control: p.control, factory: p.factory }, [p.objects[0].id])
+  edit({ training: p.training, objects: p.objects, control: p.control, factory: p.factory }, [
+    p.objects[0].id,
+  ])
   setTimeout(() => document.querySelector<HTMLButtonElement>('[title="Frame (Home)"]')?.click(), 100)
 }
+import { useTerm } from '../../i18n/terms'
 export function RobotLibrary() {
+  const term = useTerm()
   const t = useT(),
     { project: p } = useEditor()
   return (
@@ -84,7 +88,7 @@ export function RobotLibrary() {
                 edit({ objects: [...p.objects, o] }, [o.id])
               }}
             >
-              {k}
+              {term(k)}
             </button>
           ))}
         </div>
@@ -93,7 +97,7 @@ export function RobotLibrary() {
         <summary>{t('Presets · replace scene', '예제 · 장면 교체')}</summary>
         {presets.map((k, i) => (
           <button key={k} onClick={() => preset(i)}>
-            {k}
+            {term(k)}
           </button>
         ))}
       </details>

@@ -88,6 +88,7 @@ export function batch(action: string) {
             const e = o.equipment
             return {
               ...o,
+              safety: o.safety ? { ...o.safety, target: keep(o.safety.target) } : undefined,
               building: o.building
                 ? {
                     ...o.building,

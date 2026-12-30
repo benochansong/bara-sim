@@ -1,3 +1,4 @@
+import { engineering } from './engineering'
 import { useEditor } from '../stores/editor'
 const terms: Record<string, string> = {
   'Spur Gear': '평기어',
@@ -202,5 +203,5 @@ const terms: Record<string, string> = {
 }
 export function useTerm() {
   const ko = useEditor((s) => s.ko)
-  return (key: string) => (ko ? (terms[key] ?? key) : key)
+  return (key: string) => (ko ? (terms[key] ?? engineering[key] ?? key) : key)
 }

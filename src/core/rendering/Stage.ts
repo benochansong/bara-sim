@@ -1,3 +1,4 @@
+import { safetyModel } from '../../modules/safety/view'
 import { buildingModel } from '../../modules/building/view'
 import { robotModel } from '../../modules/robotics/view'
 import { component } from '../../modules/electrical/circuit'
@@ -154,6 +155,10 @@ export class Stage {
       ortho: this.cam === this.ortho,
     })
   }
+  capture() {
+    this.renderer.render(this.scene, this.cam)
+    return this.renderer.domElement.toDataURL('image/jpeg', 0.8)
+  }
   view(action: string) {
     const { selection, project } = get()
     if (action === 'png') {
@@ -215,6 +220,7 @@ export class Stage {
       let n = this.nodes.get(o.id)
       if (
         !n ||
+        this.previous.get(o.id)?.safety !== o.safety ||
         this.previous.get(o.id)?.building !== o.building ||
         this.previous.get(o.id)?.robot !== o.robot ||
         (o.line && fluidChanged) ||
@@ -225,20 +231,32 @@ export class Stage {
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = o.building
-          ? buildingModel(o)
-          : o.robot
-            ? robotModel(o)
-            : component(o)
-              ? electricModel(o)
-              : isPart(o)
-                ? fluidModel(o, next)
-                : build(o)
+        n = o.safety
+          ? safetyModel(o)
+          : o.building
+            ? buildingModel(o)
+            : o.robot
+              ? robotModel(o)
+              : component(o)
+                ? electricModel(o)
+                : isPart(o)
+                  ? fluidModel(o, next)
+                  : build(o)
         n.userData.id = o.id
         this.nodes.set(o.id, n)
         this.scene.add(n)
       }
       if (run === 'ready') {
+        if (o.safety) {
+          const trail = n.getObjectByName('walkPath')
+          if (trail) {
+            trail.visible = true
+            trail.position.set(0, 0, 0)
+            trail.rotation.y = 0
+          }
+          const beacon = n.getObjectByName('beacon')
+          if (beacon) beacon.visible = false
+        }
         if (n.getObjectByName('lamp'))
           display(
             n,
@@ -286,6 +304,19 @@ export class Stage {
     }
     this.orbit.update()
     this.runtime.tick()
+    const { page, project, run } = get()
+    if (page === 'safety' && run !== 'ready' && project.training.camera !== 'Orbit') {
+      const worker = this.runtime.safety.workers.values().next().value
+      if (worker) {
+        const dir = worker.dir.clone(),
+          first = project.training.camera === 'First person'
+        this.cam.position.copy(worker.pos).addScaledVector(dir, first ? 0.32 : -3)
+        this.cam.position.y += first ? 1.58 : 2.8
+        this.orbit.target.copy(worker.pos).addScaledVector(dir, 2)
+        this.orbit.target.y += first ? 1.5 : 1
+        this.cam.lookAt(this.orbit.target)
+      }
+    }
     this.boxes.forEach((b) => b.update())
     this.renderer.render(this.scene, this.cam)
     this.frames++
