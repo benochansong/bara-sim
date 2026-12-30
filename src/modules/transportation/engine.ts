@@ -80,6 +80,7 @@ export class TransportEngine {
   states = new Map<string, Driver>()
   jobs: Job[] = []
   time = 0
+  adjustments: ((cut: number) => void)[] = []
   grid = 0
   next = 0
   volume = 0
@@ -146,6 +147,8 @@ export class TransportEngine {
     dispatch([...this.states.values()], this.jobs, g, m, this.time)
   }
   step(p: Project, dt: number, rt?: Runtime) {
+    this.adjustments = []
+    this.grid = 0
     if (!this.last && !p.objects.some((x) => x.transit)) return
     if (this.last !== p.objects) {
       if (!this.last) this.init(p)
@@ -237,7 +240,7 @@ export class TransportEngine {
       this.next = this.time + 0.5
       this.refresh(p, rt)
     }
-    this.grid = supply(list, g, m, this.time, dt)
+    this.grid = supply(list, g, m, this.time, dt, this.adjustments)
     const slots = new Map<string, number>()
     for (const s of list)
       if (['Queued', 'Charging', 'Charged'].includes(s.phase)) {

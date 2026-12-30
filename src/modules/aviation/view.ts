@@ -2,10 +2,12 @@ import { Group, Vector3, type Object3D, type Camera } from 'three'
 import { mesh, box, cyl, ball, dark, steel } from '../../core/rendering/parts'
 import type { Item, Project } from '../../core/project/model'
 import type { Flight } from './engine'
+import { buildingModel } from '../building/view'
 import { rad } from './physics'
 const cyan = '#36dacf',
   white = '#dbedff'
 export function aviationModel(o: Item) {
+  if (o.building?.vertices.length) return buildingModel(o)
   const n = new Group(),
     a = o.air!,
     c = a.plane

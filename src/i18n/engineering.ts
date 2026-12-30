@@ -1,4 +1,16 @@
 export const engineering: Record<string, string> = {}
+pair(
+  'mode|camera|split|Operations|Long-term|Network|aircraft|architecture|empty Kg|max Kg|payload Kg|seats|people|person Kg|cargo Kg|span M|area M2|alpha|cd|camber|thickness|flap|spoiler|aileron|rudder|elevator|rotors|diameter M|rpm|reverse|motor KW|efficiency|cruise MS|limit MS|aux KW|pack KWh|pack Wh Kg|voltage|soc|health|reserve|discharge KW|charge KW|charge Efficiency|temp C|height M|heading|throttle|climb MS|depart S|fare|hours|inspect H|maintenance|inside|explode',
+  '모드|시점|분할 화면|운영|장기 분석|네트워크|항공기|기체 형식|공허 kg|최대 kg|탑재 kg|좌석|인원|체중 kg|화물 kg|날개폭 m|면적 m²|받음각 °|항력계수|캠버|두께|플랩|스포일러|보조익|방향타|승강타|로터 수|직경 m|회전수 rpm|역회전|모터 kW|효율|순항 m/s|최대 m/s|보조 kW|팩 kWh|팩 Wh/kg|전압 V|잔량 %|건강도|예비 %|방전 kW|충전 kW|충전 효율|온도 °C|고도 m|방향 °|출력|상승 m/s|출발 초|운임|시간|점검 주기 h|정비 중|내부 보기|분해 보기',
+)
+pair(
+  'enabled|latitude|longitude|zone|day|hour|density|direction|speed|dni|wind MS|cloud|demand|flow|policy|import KW|export KW|peak KW|response|grid Kg KWh|interval|panel|pv Eff|count|rated KW|eff|gamma|tracking|tilt|azimuth|track W|shade|site M2|spacing M|aisles|hub M|blades|cp|cut In|rated MS|cut Out|curve|head M|flow M3s|volume M3|inflow|capacity KWh|standby KW|charge Eff|discharge Eff|source|priority|base KW|branch|length Km|primary V|turns|line KW|transform Eff|reactance|Fixed|Single|Dual|Critical|Essential|Flexible|Deferrable|Grid connected|Islanded|Renewable priority|Cost|Peak shaving|Backup',
+  '활성|위도|경도|시간대|연중 일수|시각|밀도|풍향 °|배속|직달 W/m²|풍속 m/s|운량|수요 계수|유량 계수|배분 전략|구매 kW|판매 kW|피크 kW|수요 감축률|계통 kg/kWh|간격 분|패널|모듈 효율|개수|정격 kW|효율|온도계수|추적|경사 °|방위각 °|추적 W|음영률|부지 m²|간격 m|통로 비율|허브 m|날개 수|출력계수|기동 m/s|정격 m/s|정지 m/s|출력곡선|낙차 m|유량 m³/s|저수량 m³|유입 m³/s|용량 kWh|대기 kW|충전 효율|방전 효율|출처|우선순위|기본 kW|분기|길이 km|1차 전압 V|권수비|선로 kW|변압 효율|리액턴스|고정|단축|양축|중요|필수|유연|이연|계통 연계|독립운전|재생 우선|비용|피크 저감|예비',
+)
+pair(
+  'Parked|Boarding|Pre-flight|Takeoff|Climb|Hover|Transition|Cruise|Descent|Approach|Landing|Disembarking|Charging|Complete|Unavailable|Cancelled|Route|Hold|Land|Wing|Multi|Tilt|Separation|Maintenance|Overload|Energy / wind|Port power deficit|Unserved demand|Balance failure|Busbar|Grid Connection Point|Solar Array|Photovoltaic Panel|Solar Tracker|Wind Turbine|ESS Container|Data Center|EV Charging Station|UAM Vertiport|Hydroelectric Generator|Pumped Hydro Storage|Commercial Building|Residential Building|Passenger Air Taxi|Light Aircraft|Electric Aircraft|Quadcopter|Lift and Cruise eVTOL|Tiltrotor eVTOL|Urban Vertiport|Regional Vertiport|Rural Vertiport|Flight Waypoint|Restricted Zone',
+  '주기|탑승|출발 준비|이륙|상승|정지비행|전환|순항|하강|접근|착륙|하차|충전|완료|사용 불가|취소|경로|유지|착륙|고정익|다중 로터|틸트|접근 경고|정비|과적|에너지·바람|버티포트 전력 부족|전력 공급 부족|수급 불일치|모선|계통 접속점|태양광 배열|태양광 패널|태양광 추적기|풍력 터빈|ESS 컨테이너|데이터센터|전기차 충전소|버티포트|수력 발전기|양수 저장|상업 건물|주거 건물|여객 에어택시|경항공기|전기 항공기|쿼드콥터|양력·순항 분리형 eVTOL|틸트로터 eVTOL|도심 버티포트|지역 버티포트|농촌 버티포트|비행 경유점|제한 구역',
+)
 function pair(en: string, ko: string) {
   const labels = ko.split('|')
   en.split('|').forEach((k, i) => {

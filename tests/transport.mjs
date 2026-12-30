@@ -42,8 +42,18 @@ try {
   for (let i = 0; i < 17; i++) {
     const p = schema.parse(JSON.parse(JSON.stringify(example(i)))),
       e = new TransportEngine()
+    let boarded = false
     for (let j = 0; j < 1800; j++) {
       e.step(p, 1 / 60)
+      if (i === 9)
+        for (const x of e.states.values()) {
+          const active = e.jobs.filter(
+            (j) => j.car === x.o.id && ['Assigned', 'Onboard'].includes(j.status),
+          )
+          assert(active.length <= 1)
+          assert.equal(active.filter((j) => j.status === 'Onboard').length, x.aboard.length)
+          if (x.aboard.length) boarded = true
+        }
       if (i === 10) assert([...e.states.values()].filter((x) => x.phase === 'Charging').length <= 1)
     }
     const s = [...e.states.values()]
@@ -57,6 +67,7 @@ try {
       if (i === 8) assert.equal(x.phase, 'Parked')
       if (i === 10) assert.equal(x.phase, 'Charged')
     }
+    if (i === 9) assert(boarded && s.every((x) => x.aboard.length === 0))
     const done = e.jobs.filter((j) => j.status === 'Done')
     if (i >= 9 && i !== 10) assert(done.length > 0)
     assert.equal(new Set(e.jobs.map((j) => j.id)).size, e.jobs.length)

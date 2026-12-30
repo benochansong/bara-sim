@@ -8,14 +8,28 @@ import { estimate, clamp, polar, aero, induced, rad, business } from './physics'
 import type { Plane } from './catalog'
 import { animate } from './view'
 const vec = (o: Item) => new Vector3(...o.position)
-export function assign(p:Project,c:Plane){
- if(!c.passenger.trim()||p.objects.some(x=>x.air?.plane?.passenger===c.passenger&&x.air.plane.mode==='Route'))return
- for(const o of p.objects){
- const v=o.air?.plane
- if(!v||v.mode!=='Hover'||v.architecture==='Wing'||v.origin!==c.origin)continue
- const plane:Plane={...v,mode:'Route',people:c.people,cargoKg:c.cargoKg,passenger:c.passenger,via:c.via,destination:c.destination,departS:c.departS,fare:c.fare}
- if(!initial(o,plane,p).fault)return {...o,air:{...o.air!,plane}}
- }
+export function assign(p: Project, c: Plane) {
+  if (
+    !c.passenger.trim() ||
+    p.objects.some((x) => x.air?.plane?.passenger === c.passenger && x.air.plane.mode === 'Route')
+  )
+    return
+  for (const o of p.objects) {
+    const v = o.air?.plane
+    if (!v || v.mode !== 'Hover' || v.architecture === 'Wing' || v.origin !== c.origin) continue
+    const plane: Plane = {
+      ...v,
+      mode: 'Route',
+      people: c.people,
+      cargoKg: c.cargoKg,
+      passenger: c.passenger,
+      via: c.via,
+      destination: c.destination,
+      departS: c.departS,
+      fare: c.fare,
+    }
+    if (!initial(o, plane, p).fault) return { ...o, air: { ...o.air!, plane } }
+  }
 }
 export function initial(o: Item, c: Plane, p: Project) {
   const children = p.objects.filter((x) => x.air?.parent === o.id),
@@ -66,7 +80,8 @@ export function initial(o: Item, c: Plane, p: Project) {
               : c.cruiseMS > c.limitMS
                 ? 'Speed limit'
                 : route &&
-                    (c.architecture==='Wing'||!length ||
+                    (c.architecture === 'Wing' ||
+                      !length ||
                       targets.includes(undefined) ||
                       !targets.at(-1)?.air?.port ||
                       !p.objects.some((x) => x.id === c.origin && x.air?.port) ||
@@ -134,21 +149,32 @@ export class AviationEngine {
   states = new Map<string, Flight>()
   slots = new Map<string, Set<string>>()
   time = 0
+  adjustments: ((cut: number) => void)[] = []
   grid = 0
   terminal = 0
   energy = 0
   peak = 0
+  padSeconds = 0
+  padCapacity = 0
   aggregate = 0
   queued = 0
   step(p: Project, dt: number, rt?: Runtime) {
     const w = p.sky,
       planes = p.objects.filter((x) => x.air?.plane)
-    if (!planes.length) return
+    this.adjustments = []
+    this.grid = this.terminal = this.queued = 0
+    const ids = new Set(planes.map((x) => x.id))
+    for (const key of this.states.keys())
+      if (!ids.has(key)) {
+        this.states.delete(key)
+        for (const slots of this.slots.values()) slots.delete(key)
+      }
+    if (!planes.length && !p.objects.some((x) => x.air?.port)) return
     this.time += dt
     for (const o of planes)
       if (!this.states.has(o.id)) this.states.set(o.id, initial(o, o.air!.plane!, p))
     const fleet = [...this.states.values()]
-    if (w.mode === 'Network') {
+    if (w.mode === 'Network' && fleet.length) {
       const b = business(w.market, fleet[0].c)
       this.aggregate = (b.passengers * this.time) / 86400
       return
@@ -156,7 +182,6 @@ export class AviationEngine {
     const ports = new Map(p.objects.flatMap((x) => (x.air?.port ? [[x.id, x.air.port] as const] : []))),
       busy = new Map<string, number>(),
       loads = new Map<string, number>()
-    this.grid = this.terminal = this.queued = 0
     for (const [id, a] of ports) {
       const base = a.hvacKW + a.lightingKW + a.serviceKW
       this.terminal += base
@@ -168,7 +193,28 @@ export class AviationEngine {
     }
     for (const s of fleet) {
       const c = planes.find((o) => o.id === s.o.id)?.air?.plane ?? s.c
-      if(c!==s.c&&(['people','cargoKg','architecture','origin','destination','via','packKWh','health','maintenance','seats','soc','maxKg','payloadKg','reserve'] as const).some(k=>c[k]!==s.c[k]))abort(s,'Design changed · Stop and Run')
+      if (
+        c !== s.c &&
+        (
+          [
+            'people',
+            'cargoKg',
+            'architecture',
+            'origin',
+            'destination',
+            'via',
+            'packKWh',
+            'health',
+            'maintenance',
+            'seats',
+            'soc',
+            'maxKg',
+            'payloadKg',
+            'reserve',
+          ] as const
+        ).some((k) => c[k] !== s.c[k])
+      )
+        abort(s, 'Design changed · Stop and Run')
       s.c = c
       const a = ports.get(c.origin),
         b = ports.get(c.destination),
@@ -288,9 +334,18 @@ export class AviationEngine {
         s.energy += e * c.chargeEfficiency
         s.grid += e
         s.cost += e * h.rate
+        this.adjustments.push((cut) => {
+          s.energy -= e * c.chargeEfficiency * cut
+          s.grid -= e * cut
+          s.cost -= e * h.rate * cut
+        })
         continue
       }
       this.fly(s, p, dt)
+    }
+    for (const [id, port] of ports) {
+      this.padCapacity += port.pads * dt
+      this.padSeconds += (this.slots.get(id)?.size ?? 0) * dt
     }
     this.energy += ((this.grid + this.terminal) * dt) / 3600
     this.peak = Math.max(this.peak, this.grid + this.terminal)
@@ -365,7 +420,8 @@ export class AviationEngine {
         Math.max(0, s.vy) * vertical,
       scale = Math.min(
         1,
-        (Math.min(c.motorKW, c.dischargeKW) * 1000 * c.efficiency) / Math.max(1, shaft),
+        (Math.min(c.motorKW, Math.max(0, c.dischargeKW - c.auxKW)) * 1000 * c.efficiency) /
+          Math.max(1, shaft),
         h.maxT / Math.max(1, Math.hypot(vertical, Math.max(0, thrust))),
       )
     vertical *= scale
@@ -453,6 +509,9 @@ export class AviationEngine {
       'Air passengers': done.reduce((n, x) => n + x.c.people, 0),
       'Air revenue': done.reduce((n, x) => n + x.c.people * x.c.fare, 0),
       Cancelled: all.filter((x) => x.fault).length,
+      'Pad reserved %': this.padCapacity ? (100 * this.padSeconds) / this.padCapacity : 0,
+      'Delayed flights': all.filter((x) => x.wait > 0 && !x.done).length,
+      'Airborne s': s ? Object.values(s.log).reduce((n, x) => n + x.s, 0) : 0,
       'Pad / charger queue': this.queued,
       'Air charge kW': this.grid,
       'Terminal kW': this.terminal,

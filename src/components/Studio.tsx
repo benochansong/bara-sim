@@ -6,6 +6,7 @@ import {
   DispatchMap,
   DriveKeys,
 } from '../modules/transportation/Panel'
+import { EnergyPanel, EnergyLibrary, EnergyMap, energyTabs } from '../modules/energy/Panel'
 import { AviationPanel, AviationLibrary, AviationMap, aviationTabs } from '../modules/aviation/Panel'
 import { SafetyLibrary, SafetyPanel, safetyTabs, Trip } from '../modules/safety/Panel'
 import { BuildingLibrary, BuildingPanel, buildingTabs, Plan } from '../modules/building/Panel'
@@ -146,27 +147,29 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'aviation'
-        ? 'Aircraft'
-        : page === 'transport'
-          ? 'Vehicle'
-          : page === 'safety'
-            ? 'Safety'
-            : page === 'building'
-              ? 'Building'
-              : page === 'robotics'
-                ? 'Robot'
-                : page === 'electrical'
-                  ? 'Circuit'
-                  : page === 'fluid'
-                    ? 'Piping'
-                    : page === 'analytics'
-                      ? 'Analysis'
-                      : page === 'mechanical'
-                        ? 'Motion'
-                        : page === 'industrial'
-                          ? 'Equipment'
-                          : 'Object',
+      page === 'energy'
+        ? 'Energy'
+        : page === 'aviation'
+          ? 'Aircraft'
+          : page === 'transport'
+            ? 'Vehicle'
+            : page === 'safety'
+              ? 'Safety'
+              : page === 'building'
+                ? 'Building'
+                : page === 'robotics'
+                  ? 'Robot'
+                  : page === 'electrical'
+                    ? 'Circuit'
+                    : page === 'fluid'
+                      ? 'Piping'
+                      : page === 'analytics'
+                        ? 'Analysis'
+                        : page === 'mechanical'
+                          ? 'Motion'
+                          : page === 'industrial'
+                            ? 'Equipment'
+                            : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -234,6 +237,23 @@ export default function Studio() {
             <option value="Editor">{t('Editor', '편집기')}</option>
             <option>3D</option>
           </select>
+        </div>
+      )}
+      {page === 'energy' && (
+        <div className="bar">
+          {energyTabs.map(([x, k]) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(true)
+                if (innerWidth <= 850) L(false)
+              }}
+            >
+              {t(x, k)}
+            </button>
+          ))}
         </div>
       )}
       {page === 'aviation' && (
@@ -502,6 +522,7 @@ export default function Studio() {
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
             {page === 'electrical' && <ElectricalLibrary tab={tab} />}
+            {page === 'energy' && <EnergyLibrary />}
             {page === 'aviation' && <AviationLibrary />}
             {page === 'transport' && <TransportLibrary />}
             {page === 'safety' && <SafetyLibrary />}
@@ -581,6 +602,7 @@ export default function Studio() {
           </aside>
         )}
         <div className="canvases">
+          {page === 'energy' && project.grid.split && <EnergyMap />}
           {page === 'aviation' && project.sky.split && <AviationMap />}
           {page === 'transport' && project.mobility.split && <DispatchMap />}
           {page === 'building' && project.climate.split && <Plan />}
@@ -608,7 +630,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'aviation' && aviationTabs.some(([x]) => x === tab) ? (
+            {page === 'energy' && energyTabs.some(([x]) => x === tab) ? (
+              <EnergyPanel tab={tab} />
+            ) : page === 'aviation' && aviationTabs.some(([x]) => x === tab) ? (
               <AviationPanel tab={tab} />
             ) : page === 'transport' && transportTabs.some(([x]) => x === tab) ? (
               <TransportPanel tab={tab} />

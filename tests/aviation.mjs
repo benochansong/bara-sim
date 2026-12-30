@@ -80,12 +80,44 @@ try {
     e.step(p, 0.02)
     assert([...e.states.values()][0].fault)
   }
-  const {assign}=await load('aviation/engine'),q=example(4),v=q.objects[0].air.plane
- v.mode='Hover'
- assert(assign(q,v))
- assert(!assign(q,{...v,people:5}))
- v.maintenance=true;assert(!assign(q,v))
- console.log('Aviation ms', Math.round(performance.now() - start))
+  const { assign } = await load('aviation/engine'),
+    q = example(4),
+    v = q.objects[0].air.plane
+  v.mode = 'Hover'
+  assert(assign(q, v))
+  assert(!assign(q, { ...v, people: 5 }))
+  v.maintenance = true
+  assert(!assign(q, v))
+  const { create } = await load('aviation/design')
+  const drone = example(3),
+    aircraft = drone.objects[0],
+    engine = new AviationEngine()
+  drone.objects.push(create('Rotor', [1, 0, 1], {}, aircraft.id))
+  Object.assign(aircraft.air.plane, {
+    mode: 'Manual',
+    rudder: 10,
+    aileron: 10,
+    elevator: 5,
+    climbMS: 2,
+    throttle: 0.1,
+  })
+  for (let j = 0; j < 300; j++) engine.step(drone, 0.02)
+  const state = engine.states.get(aircraft.id)
+  near(state.plan.mass, 760 + 500 + 150 + 5)
+  assert(
+    state.spin > 0 &&
+      state.yaw > 0 &&
+      state.roll > 0 &&
+      state.pitch > 0 &&
+      state.pos.y > 0 &&
+      state.sensor['LiDAR m'] > 0,
+  )
+  const noFly = example(4)
+  noFly.objects.push(create('Restricted Zone', [100, 0, 0]))
+  const blocked = new AviationEngine()
+  blocked.step(noFly, 0.02)
+  assert.equal([...blocked.states.values()][0].fault, 'Restricted')
+  console.log('Aviation ms', Math.round(performance.now() - start))
 } finally {
   await server.close()
 }

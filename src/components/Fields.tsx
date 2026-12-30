@@ -1,3 +1,4 @@
+import { useT } from '../stores/editor'
 import { useTerm } from '../i18n/terms'
 import type { V } from '../core/project/model'
 export function Num({
@@ -73,14 +74,15 @@ export function Choice({
   options: readonly string[]
   on: (v: string) => void
 }) {
-  const term = useTerm()
+  const term = useTerm(),
+    t = useT()
   return (
     <label className="spread">
       {term(name)}
       <select value={value} onChange={(e) => on(e.target.value)}>
         {options.map((x) => (
           <option key={x} value={x}>
-            {term(x)}
+            {name === 'mode' && x === 'Engineering' ? t(x, '공학 계산') : term(x)}
           </option>
         ))}
       </select>

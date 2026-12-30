@@ -238,7 +238,14 @@ export function arrive(s: Driver, g: Network, m: Mobility, jobs: Job[], now: num
       else s.phase = 'Arrived'
   }
 }
-export function supply(list: Driver[], g: Network, m: Mobility, time: number, dt: number) {
+export function supply(
+  list: Driver[],
+  g: Network,
+  m: Mobility,
+  time: number,
+  dt: number,
+  adjustments: ((cut: number) => void)[] = [],
+) {
   const hour = (m.hour + time / 3600) % 24,
     off = hour < 6 || hour >= 22
   let remaining = m.grid
@@ -276,6 +283,15 @@ export function supply(list: Driver[], g: Network, m: Mobility, time: number, dt
     remaining = Math.max(0, remaining - (energy * 3600) / dt)
     s.charged += energy
     s.cost += energy * (off ? m.nightPrice : m.business.price)
+    const station = s.station
+    adjustments.push((cut) => {
+      if (cut <= 0) return
+      s.d.energy -= energy * a.eff * s.c.chargeEff * cut
+      s.charged -= energy * cut
+      s.cost -= energy * (off ? m.nightPrice : m.business.price) * cut
+      s.station = station
+      s.phase = 'Charging'
+    })
     if (soc(s) >= s.c.goal - 1e-7) {
       s.station = ''
       s.phase = s.c.mode === 'Service' ? 'Idle' : 'Charged'

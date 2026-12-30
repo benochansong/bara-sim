@@ -29,11 +29,11 @@ export function estimate(c: Plane, w: Sky, extra = 0, g = 9.81, distance = 0, he
     mass = c.emptyKg + battery + payload + extra,
     W = weight(mass, g),
     disk = Math.PI * (c.diameterM / 2) ** 2 * c.rotors,
-    shaft = Math.min(c.motorKW, c.dischargeKW) * 1000 * c.efficiency,
+    shaft = Math.min(c.motorKW, Math.max(0, c.dischargeKW - c.auxKW)) * 1000 * c.efficiency,
     maxT = c.rpm ? Math.pow(shaft * Math.sqrt(2 * w.density * disk), 2 / 3) : 0,
     hover = induced(W, w.density, disk) / 1000 / c.efficiency + c.auxKW,
     { cl, cd } = polar(c),
-    a = aero(w.density, c.cruiseMS, c.architecture === 'Multi' ? 0 : c.areaM2, cl, cd),
+    a = aero(w.density, c.cruiseMS, c.areaM2, c.architecture === 'Multi' ? 0 : cl, cd),
     cruise =
       c.auxKW +
       (a.drag * c.cruiseMS + induced(Math.max(0, W - a.lift), w.density, disk)) / 1000 / c.efficiency,

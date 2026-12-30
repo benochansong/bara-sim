@@ -1,4 +1,12 @@
-import { edit, set, useEditor, useT } from '../../stores/editor'
+import { useTerm } from '../../i18n/terms'
+const examplesKo =
+  '기본 비행역학|고정익 공기역학|전기 추진|다중 로터 정지비행|양력·순항 분리형 eVTOL|틸트로터 전환|항공기 배터리|지역 에어택시|도심 버티포트 운영|농촌 버티포트망|UAM 관제|항공기 충전소|해안 관광|도서 지역 교통|고흥 미래 모빌리티 가상망|UAM 사업 분석|로보택시 환승|미래 교통 통합망'.split(
+    '|',
+  )
+import { useState } from 'react'
+import { Choice } from '../../components/Fields'
+import { cad } from '../building/import'
+import { edit, set, useEditor, useT, get } from '../../stores/editor'
 import { change, select, useSelected, download } from '../../core/project/actions'
 import { active, live } from '../../core/simulation/Runtime'
 import { Analysis } from '../../components/Analysis'
@@ -18,7 +26,7 @@ import {
   market,
   type Plane,
 } from './catalog'
-import {assign,initial} from './engine'
+import { assign, initial } from './engine'
 import { create, example, names } from './design'
 import { estimate, business, polar } from './physics'
 import type { Item } from '../../core/project/model'
@@ -35,6 +43,8 @@ function load(i: number) {
   edit({ objects, world, control, training, factory, fluid, mobility, climate, sky }, [objects[0].id])
 }
 export function AviationLibrary() {
+  const [units, U] = useState('m')
+  const term = useTerm()
   const { project: p } = useEditor(),
     o = useSelected(),
     t = useT()
@@ -61,16 +71,43 @@ export function AviationLibrary() {
                 edit({ objects: [...p.objects, m] }, [m.id])
               }}
             >
-              + {k}
+              + {term(k)}
             </button>
           ))}
         </details>
       ))}
+      <details>
+        <summary>CAD · GLB / GLTF</summary>
+        <Choice name="Unit" value={units} options={['m', 'mm']} on={U} />
+        <small>
+          {t(
+            'Embedded mesh · attach to selected aircraft · set mass separately',
+            '내장 메시 · 선택한 항공기에 연결 · 질량 별도 입력',
+          )}
+        </small>
+        <input
+          type="file"
+          style={{ width: '100%' }}
+          accept=".glb,.gltf"
+          onChange={async (ev) => {
+            const file = ev.target.files?.[0]
+            if (!file) return
+            try {
+              const obj = await cad(await file.arrayBuffer(), units === 'm' ? 1 : 0.001)
+              obj.name = file.name.slice(0, 80)
+              obj.air = air.parse({ parent: o?.air?.plane ? o.id : '' })
+              if (get().project.id === p.id) edit({ objects: [...get().project.objects, obj] }, [obj.id])
+            } catch (err) {
+              alert(String(err))
+            }
+          }}
+        />
+      </details>
       <details open>
         <summary>{t('Presets · replace scene', '예제 · 장면 교체')}</summary>
         {names.map((x, i) => (
           <button key={x} onClick={() => load(i)}>
-            {x}
+            {t(x, examplesKo[i])}
           </button>
         ))}
       </details>
@@ -146,12 +183,19 @@ function Foil({ c }: { c: Plane }) {
           fill="none"
         />
       ))}
+      <text x="111" y="18" fontSize="12" fill="#7de9c3">
+        {polar(c).cl >= 0 ? '↑ L' : '↓ L'}
+      </text>
+      <text x="197" y="47" fontSize="12" fill="#ffbd61">
+        D →
+      </text>
       <g transform={'rotate(' + c.alpha + ' 125 65)'}>
+        <path d="M25 65 H225" strokeDasharray="3 3" stroke="#829fb2" />
         {[-1, 0, 1].map((k) => (
           <polyline key={k} points={points(k)} stroke={k ? '#48dbd4' : '#ffbd61'} fill="none" />
         ))}
       </g>
-      {['CL', 'CD', 'L/D'].map((k, j) => (
+      {['CL', 'CD', 'L/D ÷ 10'].map((k, j) => (
         <g key={k}>
           <polyline
             points={xx
@@ -189,6 +233,7 @@ const labs = [
   'Transfers · Σ time',
 ]
 export function AviationPanel({ tab }: { tab: string }) {
+  const translate = useTerm()
   const { project: p } = useEditor(),
     t = useT(),
     data = live((s) => s.data),
@@ -203,7 +248,7 @@ export function AviationPanel({ tab }: { tab: string }) {
     config = params(sky, w, (x) => edit({ sky: { ...w, ...x } }))
   const patch = (x: Partial<Plane>) => change(o, { air: { ...a!, plane: { ...c!, ...x } } }),
     f = c ? params(aircraft, c, patch) : undefined
-  const preview=c?(s??initial(o,c,p)):undefined
+  const preview = c ? (s ?? initial(o, c, p)) : undefined
   function pick(list: Item[]) {
     return list.map((x) => (
       <button key={x.id} onClick={() => select(x.id)}>
@@ -236,18 +281,48 @@ export function AviationPanel({ tab }: { tab: string }) {
           <Analysis />
         </>
       ) : tab === 'Experiment' ? (
-        labs.map((l, i) => (
-          <button key={l} onClick={() => load([1, 1, 1, 3, 3, 5, 6, 7, 4, 8, 11, 10, 14, 15, 16][i])}>
-            {l}
-          </button>
-        ))
+        <>
+          <p>
+            {t(
+              'Open a scene and Run. Change one variable after Stop, then compare Analysis traces.',
+              '예제를 실행하세요. 정지 후 변수 하나를 변경하고 분석 그래프를 비교하세요.',
+            )}
+          </p>
+          {labs.map((l, i) => (
+            <button key={l} onClick={() => load([1, 1, 1, 3, 3, 5, 6, 7, 4, 8, 11, 10, 14, 15, 16][i])}>
+              {l}
+              <br />
+              <small>
+                {
+                  [
+                    'area → lift',
+                    'CD → drag',
+                    'α → CL',
+                    'diameter → hover kW',
+                    'mass → TWR',
+                    'speed → rotor N',
+                    'Wh/kg → mass',
+                    'speed → range',
+                    'people → kWh',
+                    'pads → wait',
+                    'charger kW → time',
+                    'depart → queue',
+                    'access → total min',
+                    'fare → annual net',
+                    'taxi → total time',
+                  ][i]
+                }
+              </small>
+            </button>
+          ))}
+        </>
       ) : (
         <>
           {config('mode camera split')}
           {s && (
             <>
               <h3>
-                {s.fault || s.phase} {s.close ? '⚠ Separation' : ''}
+                {translate(s.fault || s.phase)} {s.close ? '⚠ Separation' : ''}
               </h3>
               <Data
                 row={{
@@ -296,7 +371,14 @@ export function AviationPanel({ tab }: { tab: string }) {
                     'architecture emptyKg maxKg payloadKg seats people personKg cargoKg spanM areaM2 inside explode',
                   )}
                   <Data
-                    row={{ 'Mass kg': plan.mass, 'Payload kg': plan.payload, 'Pack kg': plan.battery }}
+                    row={{
+                      'Mass kg': plan.mass,
+                      'Payload kg': plan.payload,
+                      'Pack kg': plan.battery,
+                      'CG x': preview?.cg.x,
+                      'CG y': preview?.cg.y,
+                      'CG z': preview?.cg.z,
+                    }}
                   />
                   {pick(p.objects.filter((x) => x.air?.parent === o.id))}
                 </>
@@ -323,6 +405,27 @@ export function AviationPanel({ tab }: { tab: string }) {
                     'mode heightM heading throttle climbMS elevator aileron rudder flap spoiler sensorS bias',
                   )}
                   <button onClick={() => patch({ mode: 'Land' })}>{t('Land', '착륙')}</button>
+                  {s && (
+                    <svg viewBox="0 0 240 96" width="100%" style={{ background: '#0c1c2a' }}>
+                      <g transform={'rotate(' + -s.roll + ' 120 48)'}>
+                        <rect x="73" y="7" width="94" height="82" fill="#357493" />
+                        <rect x="73" y={48 + s.pitch} width="94" height={41 - s.pitch} fill="#735841" />
+                        <path d={'M73 ' + (48 + s.pitch) + ' h94'} stroke="white" />
+                      </g>
+                      <path
+                        d="M85 48 h25 l10 6 10 -6 h25"
+                        fill="none"
+                        stroke="#ffcd72"
+                        strokeWidth={2}
+                      />
+                      <text x="3" y="49" fill="white" fontSize="11">
+                        {s.v.toFixed(1)} m/s
+                      </text>
+                      <text x="181" y="49" fill="white" fontSize="11">
+                        {s.pos.y.toFixed(1)} m
+                      </text>
+                    </svg>
+                  )}
                   <Data row={s?.metrics ?? {}} />
                   <Data row={s?.sensor ?? {}} />
                 </>
@@ -347,9 +450,27 @@ export function AviationPanel({ tab }: { tab: string }) {
               {tab === 'UAM' && (
                 <>
                   {f('mode departS people cargoKg fare heightM cruiseMS')}
-<label>Passenger ID<input value={c.passenger} onChange={x=>patch({passenger:x.target.value})}/></label>
-<button onClick={()=>{const next=assign(p,c);if(next){edit({objects:p.objects.map(x=>x.id===next.id?next:x)},[next.id])}else alert(t('Use a unique passenger ID and a free Hover aircraft at origin','고유 승객 ID와 출발지의 대기 기체가 필요합니다'))}}>{t('Assign to available aircraft','가용 기체 자동 배정')}</button>
-<p>{preview?.fault}</p>
+                  <label>
+                    Passenger ID
+                    <input value={c.passenger} onChange={(x) => patch({ passenger: x.target.value })} />
+                  </label>
+                  <button
+                    onClick={() => {
+                      const next = assign(p, c)
+                      if (next) {
+                        edit({ objects: p.objects.map((x) => (x.id === next.id ? next : x)) }, [next.id])
+                      } else
+                        alert(
+                          t(
+                            'Use a unique passenger ID and a free Hover aircraft at origin',
+                            '고유 승객 ID와 출발지의 대기 기체가 필요합니다',
+                          ),
+                        )
+                    }}
+                  >
+                    {t('Assign to available aircraft', '가용 기체 자동 배정')}
+                  </button>
+                  <p>{preview?.fault}</p>
                   {(['origin', 'via', 'destination'] as const).map((k) => (
                     <Link
                       key={k}
@@ -363,7 +484,9 @@ export function AviationPanel({ tab }: { tab: string }) {
                   <Data
                     row={{
                       'Ground min': (60 * w.groundKm) / w.groundKmh,
-                      'Air + access min ≈': preview ? preview.plan.seconds / 60 + w.accessMin : undefined,
+                      'Air + access min ≈': preview
+                        ? preview.plan.seconds / 60 + w.accessMin
+                        : undefined,
                       'Need kWh ≈': preview?.plan.need,
                       'Available kWh': plan.available,
                     }}

@@ -9,6 +9,35 @@ try {
     args: ['--enable-unsafe-swiftshader'],
   })
   try {
+    async function importTriangle(p, click) {
+      await click('CAD · GLB / GLTF')
+      const pos = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer)
+      const gltf = {
+        asset: { version: '2.0' },
+        scenes: [{ nodes: [0] }],
+        nodes: [{ mesh: 0 }],
+        meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+        accessors: [
+          {
+            bufferView: 0,
+            componentType: 5126,
+            count: 3,
+            type: 'VEC3',
+            min: [0, 0, 0],
+            max: [1, 1, 0],
+          },
+        ],
+        bufferViews: [{ buffer: 0, byteLength: 36 }],
+        buffers: [
+          { uri: 'data:application/octet-stream;base64,' + pos.toString('base64'), byteLength: 36 },
+        ],
+      }
+      await p.locator('[accept=".glb,.gltf"]').setInputFiles({
+        name: 'triangle.gltf',
+        mimeType: 'model/gltf+json',
+        buffer: Buffer.from(JSON.stringify(gltf)),
+      })
+    }
     const tests = {
       wiring: async ({ p, click, title, wait }) => {
         await title('ELECTRICAL')
@@ -353,11 +382,40 @@ try {
           await ev
         }
         await title('Stop')
+        await importTriangle(p, click)
+        await p.locator('.tree').filter({ hasText: 'triangle.gltf' }).first().waitFor()
         await click('Robotaxi and UAM Integration')
         await click('UAM')
         await title('Save')
         await title('Run')
         await wait(500)
+        await p.locator('header select').selectOption('ko')
+        await click('비행')
+        await p.getByText('고흥 미래 모빌리티 가상망').waitFor()
+      },
+      energy: async ({ p, title, click, wait }) => {
+        await title('ENERGY')
+        await click('100kW Solar Farm')
+        await click('Calculate period')
+        await p.getByText('Batch result', { exact: true }).waitFor()
+        await title('Run')
+        await wait(900)
+        await title('Pause')
+        await click('Analysis')
+        for (const k of ['JSON', 'Export CSV']) {
+          const ev = p.waitForEvent('download')
+          await p.locator('.inspector').getByText(k, { exact: true }).click()
+          await ev
+        }
+        await title('Stop')
+        await click('Goheung Green Energy Network')
+        await title('Save')
+        await click('Grid')
+        await title('Run')
+        await wait(800)
+        await p.locator('header select').selectOption('ko')
+        await click('태양광')
+        await wait(300)
       },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
@@ -468,33 +526,7 @@ try {
         await click('Export CSV')
         await ev
         await title('Stop')
-        await click('CAD · GLB / GLTF')
-        const pos = Buffer.from(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer)
-        const gltf = {
-          asset: { version: '2.0' },
-          scenes: [{ nodes: [0] }],
-          nodes: [{ mesh: 0 }],
-          meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
-          accessors: [
-            {
-              bufferView: 0,
-              componentType: 5126,
-              count: 3,
-              type: 'VEC3',
-              min: [0, 0, 0],
-              max: [1, 1, 0],
-            },
-          ],
-          bufferViews: [{ buffer: 0, byteLength: 36 }],
-          buffers: [
-            { uri: 'data:application/octet-stream;base64,' + pos.toString('base64'), byteLength: 36 },
-          ],
-        }
-        await p.locator('[accept=".glb,.gltf"]').setInputFiles({
-          name: 'triangle.gltf',
-          mimeType: 'model/gltf+json',
-          buffer: Buffer.from(JSON.stringify(gltf)),
-        })
+        await importTriangle(p, click)
         await p.locator('.tree').filter({ hasText: 'CAD Model' }).first().waitFor()
         await title('Save')
         await p.locator('header select').selectOption('ko')
