@@ -334,6 +334,26 @@ try {
         await title('Save')
         await wait(350)
       },
+      robotics: async ({ p, title, click, wait }) => {
+        await title('ROBOTICS')
+        await click('Cartesian Pick and Place')
+        await click('Joint')
+        await p.getByLabel('J1 m', { exact: true }).fill('0.1')
+        await click('Program')
+        await click('Check syntax')
+        await click('OK')
+        await title('Run')
+        await wait(900)
+        await title('Pause')
+        await click('Analysis')
+        const event = p.waitForEvent('download')
+        await click('Export CSV')
+        await event
+        await title('Stop')
+        await title('Save')
+        await p.locator('header select').selectOption('ko')
+        await click('기구학')
+      },
       restore: async ({ p, title, click, wait }) => {
         await title('INDUSTRIAL')
         await click('Auto sorting')

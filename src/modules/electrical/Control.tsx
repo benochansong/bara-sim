@@ -264,6 +264,13 @@ export function Bindings() {
             </summary>
             <Target name="Source" value={s.source} on={(source) => patch({ source })} />
             <Pick name="Signal" value={s.type} options={signals} on={(type) => patch({ type })} />
+            {s.type === 'Robot Output' && (
+              <input
+                value={s.tag}
+                onChange={(e) => patch({ tag: e.target.value.toUpperCase() })}
+                title="Robot output"
+              />
+            )}
             {s.type === 'Fluid sensor' && (
               <select value={s.tag} onChange={(e) => patch({ tag: e.target.value })}>
                 <option value="">—</option>

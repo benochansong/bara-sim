@@ -1,4 +1,5 @@
 import { label } from '../i18n'
+import { RobotLibrary, RobotPanel, robotTabs } from '../modules/robotics/Panel'
 import { ElectricalLibrary, ElectricalPanel, Safety } from '../modules/electrical/Panel'
 import { electricalTabs, useWord } from '../modules/electrical/ui'
 import { HMI, PLCEditor } from '../modules/electrical/Control'
@@ -135,17 +136,19 @@ export default function Studio() {
     v = project.view
   useEffect(() => {
     tabTo(
-      page === 'electrical'
-        ? 'Circuit'
-        : page === 'fluid'
-          ? 'Piping'
-          : page === 'analytics'
-            ? 'Analysis'
-            : page === 'mechanical'
-              ? 'Motion'
-              : page === 'industrial'
-                ? 'Equipment'
-                : 'Object',
+      page === 'robotics'
+        ? 'Robot'
+        : page === 'electrical'
+          ? 'Circuit'
+          : page === 'fluid'
+            ? 'Piping'
+            : page === 'analytics'
+              ? 'Analysis'
+              : page === 'mechanical'
+                ? 'Motion'
+                : page === 'industrial'
+                  ? 'Equipment'
+                  : 'Object',
     )
   }, [page])
   const view = (s: string) => ref.current?.view(s)
@@ -213,6 +216,23 @@ export default function Studio() {
             <option value="Editor">{t('Editor', '편집기')}</option>
             <option>3D</option>
           </select>
+        </div>
+      )}
+      {page === 'robotics' && (
+        <div className="bar">
+          {robotTabs.map(([x, k]) => (
+            <button
+              key={x}
+              className={tab === x ? 'active' : ''}
+              onClick={() => {
+                tabTo(x)
+                R(true)
+                if (innerWidth <= 850) L(false)
+              }}
+            >
+              {t(x, k)}
+            </button>
+          ))}
         </div>
       )}
       {page === 'fluid' && (
@@ -394,6 +414,7 @@ export default function Studio() {
           >
             <h3>{t('Object Library', '객체 라이브러리')}</h3>
             {page === 'electrical' && <ElectricalLibrary tab={tab} />}
+            {page === 'robotics' && <RobotLibrary />}
             {page === 'fluid' && <FluidLibrary tab={tab} />}
             {page === 'industrial' ? (
               <>
@@ -492,7 +513,9 @@ export default function Studio() {
                 </button>
               ))}
             </div>
-            {page === 'electrical' && electricalTabs.includes(tab) ? (
+            {page === 'robotics' && robotTabs.some(([x]) => x === tab) ? (
+              <RobotPanel tab={tab} />
+            ) : page === 'electrical' && electricalTabs.includes(tab) ? (
               <ElectricalPanel tab={tab} />
             ) : page === 'fluid' && fluidTabs.includes(tab) ? (
               <FluidPanel tab={tab} />

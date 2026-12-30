@@ -1,3 +1,4 @@
+import { RobotEngine } from '../../modules/robotics/engine'
 import { Automation } from '../../modules/electrical/automation'
 import { displayElectrical } from '../../modules/electrical/view'
 import { FluidEngine } from '../../modules/fluid/engine'
@@ -18,6 +19,7 @@ ready.then(() => {
 })
 export let active: Runtime | undefined
 export class Runtime {
+  robot = new RobotEngine()
   electrical = new Automation()
   fluid = new FluidEngine()
   factory = new Factory()
@@ -40,6 +42,8 @@ export class Runtime {
     active = this
   }
   reset() {
+    this.robot.restore(this.project.objects, this.nodes)
+    this.robot = new RobotEngine()
     this.electrical = new Automation()
     this.fluid = new FluidEngine()
     this.factory = new Factory()
@@ -102,6 +106,7 @@ export class Runtime {
       if (!project.factory.emergency) this.motion.step(design.objects, w.dt)
       this.factory.step(design, w.dt, this.motion)
       this.fluid.step(design, w.dt, this.motion, ph)
+      this.robot.step(design, w.dt, this)
       this.clock += w.dt
       this.acc -= w.dt
     }
@@ -117,6 +122,7 @@ export class Runtime {
     renderFluid(this.fluid, this.nodes, project.objects, project.fluid, this.clock, false)
     this.motion.render(project.objects, this.nodes)
     this.factoryView.render(this.factory, this.nodes)
+    this.robot.render(project.objects, this.nodes)
     if (w.enabled)
       ph.bodies.forEach((b, k) => {
         const n = this.nodes.get(k)
@@ -134,6 +140,7 @@ export class Runtime {
         sample,
         this.factory.sample(project, id),
         this.fluid.sample(id),
+        this.robot.sample(id),
         this.electrical.sample(id),
       )
       if (this.fluid.error) {

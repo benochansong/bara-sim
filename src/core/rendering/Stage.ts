@@ -1,3 +1,4 @@
+import { robotModel } from '../../modules/robotics/view'
 import { component } from '../../modules/electrical/circuit'
 import { electricModel } from '../../modules/electrical/view'
 import { model as fluidModel } from '../../modules/fluid/view'
@@ -213,6 +214,7 @@ export class Stage {
       let n = this.nodes.get(o.id)
       if (
         !n ||
+        this.previous.get(o.id)?.robot !== o.robot ||
         (o.line && fluidChanged) ||
         this.previous.get(o.id)?.kind !== o.kind ||
         this.previous.get(o.id)?.electric?.door !== o.electric?.door ||
@@ -221,7 +223,13 @@ export class Stage {
         (this.previous.get(o.id)?.position !== o.position && o.drive.cut)
       ) {
         if (n) dispose(n)
-        n = component(o) ? electricModel(o) : isPart(o) ? fluidModel(o, next) : build(o)
+        n = o.robot
+          ? robotModel(o)
+          : component(o)
+            ? electricModel(o)
+            : isPart(o)
+              ? fluidModel(o, next)
+              : build(o)
         n.userData.id = o.id
         this.nodes.set(o.id, n)
         this.scene.add(n)

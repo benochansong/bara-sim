@@ -88,6 +88,16 @@ export const signals = [
   'Stroke',
   'Switch',
   'Coil',
+  'Robot Ready',
+  'Robot Busy',
+  'Robot Complete',
+  'Robot Fault',
+  'Gripper Open',
+  'Gripper Closed',
+  'Product Detected',
+  'Target Reached',
+  'Robot Output',
+  'Robot Progress',
   'Fluid sensor',
 ] as const
 export const commands = [

@@ -1,3 +1,4 @@
+import { robot, robotKinds } from '../../modules/robotics/catalog'
 import { electricKinds, control, terminal } from '../../modules/electrical/catalog'
 import { kinds as fluidKinds, fluidConfig, line } from '../../modules/fluid/catalog'
 import { equipment, config, factoryConfig } from '../../modules/industrial/catalog'
@@ -5,7 +6,14 @@ import { drive, parts } from '../../modules/mechanical/catalog'
 import { z } from 'zod'
 export const id = () => crypto.randomUUID()
 export const basic = ['Box', 'Sphere', 'Cylinder', 'Cone', 'Torus', 'Plane', 'Capsule'] as const
-export const kinds = [...basic, ...parts, ...equipment, ...fluidKinds, ...electricKinds] as const
+export const kinds = [
+  ...basic,
+  ...parts,
+  ...equipment,
+  ...fluidKinds,
+  ...electricKinds,
+  ...robotKinds,
+] as const
 export const n = z.number().min(-1e6).max(1e6),
   positive = n.min(0.001),
   unit = n.min(0).max(1)
@@ -72,6 +80,7 @@ export const objectSchema = z.object({
   visible: z.boolean().default(true),
   locked: z.boolean().default(false),
   group: z.string().default(''),
+  robot: robot.optional(),
   electric: terminal.optional(),
   line: line.optional(),
   equipment: config.prefault({}),

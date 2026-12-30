@@ -19,7 +19,28 @@ export function signal(
     part = r.factory.items.find((x) => x.node === id),
     v = isPart(o) ? r.fluid.values(o) : {},
     el = result?.readings.get(id)
+  const arm = r.robot?.states.get(id)
   switch (sensor.type) {
+    case 'Robot Ready':
+      return +(!arm?.fault && !arm?.started)
+    case 'Robot Busy':
+      return +(!!arm?.started && !arm.done && !arm.fault)
+    case 'Robot Complete':
+      return +!!arm?.done
+    case 'Robot Fault':
+      return +!!arm?.fault
+    case 'Gripper Open':
+      return +!arm?.closed
+    case 'Gripper Closed':
+      return +!!arm?.closed
+    case 'Product Detected':
+      return +!!arm?.detected
+    case 'Target Reached':
+      return +(!!arm?.started && !arm.plan && !arm.route.length && !arm.fault)
+    case 'Robot Progress':
+      return arm ? Math.min(100, (100 * arm.vm.pc) / arm.vm.code.lines.length) : 0
+    case 'Robot Output':
+      return r.robot.bus[sensor.tag] ?? 0
     case 'Switch':
       return +!!o.electric?.switch
     case 'Coil':
