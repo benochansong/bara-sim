@@ -1,3 +1,5 @@
+import {mechanical} from '../../modules/mechanical/models'
+import {parts,includes} from '../../modules/mechanical/catalog'
 import * as T from 'three'
 import type {Item} from '../project/model'
 export function geometry(o:Item){
@@ -8,7 +10,7 @@ case 'Torus':return new T.TorusGeometry(.45,.14,16,48)
 case 'Plane':return new T.PlaneGeometry(2,2).rotateX(-Math.PI/2)
 case 'Capsule':return new T.CapsuleGeometry(.35,.7,12,24)
 default:return new T.BoxGeometry()}}
-export function build(o:Item){return new T.Mesh(geometry(o),new T.MeshStandardMaterial({side:T.DoubleSide})) as T.Object3D}
+export function build(o:Item){if(includes(parts,o.kind))return mechanical(o);return new T.Mesh(geometry(o),new T.MeshStandardMaterial({side:T.DoubleSide})) as T.Object3D}
 export function apply(node:T.Object3D,o:Item){
 node.position.fromArray(o.position);node.rotation.set(...o.rotation.map(T.MathUtils.degToRad) as [number,number,number]);node.scale.fromArray(o.scale);node.visible=o.visible
 node.traverse(child=>{if(child instanceof T.Mesh){child.castShadow=child.receiveShadow=true

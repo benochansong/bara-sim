@@ -2,7 +2,7 @@ import {edit,get,set,openProject,useEditor} from '../../stores/editor'
 import {make,id,schema,type Item,type Project} from './model'
 import {translate} from '../../i18n'
 export function useSelected(){const {selection,project}=useEditor();return project.objects.find(o=>o.id===selection.at(-1))}
-export function select(key:string,multi=false){const {selection}=get();set({selection:multi?selection.includes(key)?selection.filter(x=>x!==key):[...selection,key]:[key]})}
+export function select(key:string,multi=false){const {selection,project}=get();const g=project.objects.find(x=>x.id===key)?.group;if(g&&!multi)return set({selection:[...project.objects.filter(x=>x.group===g&&x.id!==key).map(x=>x.id),key]});set({selection:multi?selection.includes(key)?selection.filter(x=>x!==key):[...selection,key]:[key]})}
 export function change(o:Item,patch:Partial<Item>){edit({objects:get().project.objects.map(x=>x.id===o.id?{...x,...patch}:x)})}
 export function add(kind:Item['kind']){
 const a=get().project.objects,o=make(kind,[a.length%6*1.6,1,Math.floor(a.length/6)*1.6]);append([o])}

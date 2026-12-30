@@ -1,3 +1,4 @@
+import {Motion} from '../../modules/mechanical/Motion'
 import * as T from 'three'
 import {create} from 'zustand'
 import {get,set} from '../../stores/editor'
@@ -8,13 +9,14 @@ let loaded=false
 ready.then(()=>{loaded=true;live.setState({loaded})})
 export let active:Runtime|undefined
 export class Runtime{
+motion=new Motion()
 physics?:Physics
 tracked="";clock=0;acc=0;last=performance.now();sampleTime=-1;debugTime=-1
 overlay=new T.Group()
 nodes:Map<string,T.Object3D>
 project=get().project
 constructor(scene:T.Scene,nodes:Map<string,T.Object3D>){this.nodes=nodes;scene.add(this.overlay);active=this}
-reset(){this.physics?.free();this.physics=undefined;this.clock=this.acc=0;this.sampleTime=this.debugTime=-1;this.clear();live.setState({data:[]})}
+reset(){this.motion.reset();this.physics?.free();this.physics=undefined;this.clock=this.acc=0;this.sampleTime=this.debugTime=-1;this.clear();live.setState({data:[]})}
 destroy(){this.reset();this.overlay.removeFromParent();if(active===this)active=undefined}
 clear(){for(const n of [...this.overlay.children])dispose(n)}
 ensure(){if(!loaded)return
@@ -34,11 +36,15 @@ if(single)this.acc=w.dt
 let count=0
 while(this.acc>=w.dt&&count++<100){
 if(w.enabled)ph.step(w.dt,w.debug.includes('Contacts'))
+this.motion.step(project.objects,w.dt)
 this.clock+=w.dt;this.acc-=w.dt}
+this.motion.render(project.objects,this.nodes)
 if(w.enabled)ph.bodies.forEach((b,k)=>{const n=this.nodes.get(k);if(n){n.position.copy(b.translation());n.quaternion.copy(b.rotation())}})
 if(this.clock-this.sampleTime>=.08||single||this.sampleTime<0){
 this.sampleTime=this.clock
+const o=project.objects.find(x=>x.id===id)
 const sample:Sample={Time:this.clock,...ph.sample(id)}
+if(o)Object.assign(sample,this.motion.sample(o))
 live.setState(s=>({data:[...s.data.slice(-1199),sample]}))}
 if(w.debug.length&&now-this.debugTime>75){this.debugTime=now;this.draw(ph,w.debug)}else if(!w.debug.length&&this.overlay.children.length)this.clear()}
 draw(ph:Physics,flags:string[]){

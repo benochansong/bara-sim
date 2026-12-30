@@ -1,6 +1,6 @@
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
-const server=await createServer({server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'})
+const server=await createServer({server:{middlewareMode:true,ws:false,hmr:false,watch:null},appType:'custom'})
 try{
 const load=path=>server.ssrLoadModule('/src/'+path+'.ts')
 const {Physics,ready}=await load('core/physics/Physics')
@@ -25,4 +25,20 @@ for(const joint of joints){const pair=experiment(4);pair[0].physics.joint=joint;
 for(const shape of shapes){const o=make('Box');o.physics.shape=shape;simulate([o],2)}
 for(const body of bodies){const o=make('Box',[0,5,0]);o.physics.body=body;o.physics.velocity=[1,0,0];const x=simulate([o],30)[0]['X m'];assert(Math.abs(x-(body==='Static'?0:.5))<.03)}
 console.log('Physics OK',drop['Y m'],hit['First hit s'],a['Momentum X kg m/s'])
+const {mechanicalLab,Motion,calc,belt}=await load('modules/mechanical/Motion')
+const {parts}=await load('modules/mechanical/catalog')
+const {mechanical,linkage,animatePart}=await load('modules/mechanical/models')
+const {dispose}=await load('core/rendering/geometry')
+for(const k of parts){const o=make(k),n=mechanical(o);animatePart(n,o,1);dispose(n)}
+for(let i=0;i<5;i++){const pair=mechanicalLab(i),motion=new Motion()
+for(let j=0;j<120;j++)motion.step(pair,1/60)
+const s=motion.sample(pair[0]),other=pair[1]&&motion.sample(pair[1])
+if(!i){assert.equal(s.RPM,30);assert.equal(other.RPM,-15);assert.equal(other['Torque Nm'],20)}
+if(i===1){assert.equal(other.RPM,20);assert(belt(...pair).length>8)}
+if(i===2){assert.equal(other.RPM,180);assert.equal(s['Torque Nm'],6)}
+if(i===4)assert.equal(s.RPM,other.RPM)
+schema.parse(JSON.parse(JSON.stringify({...blank(),objects:pair})))}
+for(let a=0;a<6;a+=.1)for(const four of [true,false]){const {u,b}=linkage(a,2,four);assert(Math.abs(u.distanceTo(b)-2)<1e-6)}
+assert(Math.abs(calc(60,10,1,2,20,40,1)['Power W']-20*Math.PI)<1e-6)
+console.log('Mechanical OK',parts.length)
 }finally{await server.close()}
