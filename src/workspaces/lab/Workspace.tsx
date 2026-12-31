@@ -1,5 +1,6 @@
 import { Choices } from './Choices'
 import { Targets } from './Targets'
+import { PackageActions } from './Package'
 import { Balance } from './Balance'
 import { Matrix } from './Matrix'
 import { Level } from './Level'
@@ -206,6 +207,7 @@ export default function Workspace() {
                 {label(r.transfer.label)}
               </button>
             )}
+            {study.id >= 99 && <PackageActions key={study.id} study={study} result={r} />}
             {(study.id === 50 || study.id === 75) && (
               <ReviewActions key={study.id} study={study} r={r} />
             )}
