@@ -8,7 +8,8 @@ import { Transient } from './Transient'
 import './style.css'
 
 import { Harmonic } from './Harmonic'
-const views = [Transient, Harmonic]
+import { Signals } from './Signals'
+const views = [Transient, Harmonic, Signals]
 type State = { c: Model; trace?: Response; issue?: string }
 export default function Workspace() {
   const t = useT(),
@@ -17,7 +18,11 @@ export default function Workspace() {
   const [tab, show] = useState(0),
     [data, receive] = useState<State>({ c })
   const change = (p: Partial<Model>) => edit({ dynamics: { ...c, ...p } })
-  const tabs = [t('Time response', '시간 응답'), t('Frequency response', '주파수 응답')]
+  const tabs = [
+    t('Time response', '시간 응답'),
+    t('Frequency response', '주파수 응답'),
+    t('Signal analysis', '신호 분석'),
+  ]
   const Active = views[tab]
   useEffect(() => {
     set({ run: 'running' })

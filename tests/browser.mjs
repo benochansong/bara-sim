@@ -693,6 +693,41 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics22: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        const file = p.locator('.dy input[type=file]')
+        await file.setInputFiles({
+          name: 'test.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(
+            't_s,a_m_s2\n' +
+              Array.from(
+                { length: 256 },
+                (_, i) => i / 256 + ',' + Math.sin((2 * Math.PI * i) / 16),
+              ).join('\n'),
+          ),
+        })
+        await p.getByText('16 Hz', { exact: true }).first().waitFor()
+        await click('PSD')
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        await p.getByText('16 Hz', { exact: true }).first().waitFor()
+        await file.setInputFiles({
+          name: 'invalid.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from('bad'),
+        })
+        await p.locator('.dy [role=alert]').waitFor()
+        await click('Remove record')
+        await p.locator('.dy-chart').waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

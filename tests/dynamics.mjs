@@ -82,6 +82,37 @@ try {
 
     console.log('STEP 21 PASS')
   }
+  {
+    const { readCSV, analyze } = await core('dynamics/signals')
+    const tone = Array.from({ length: 256 }, (_, i) => 2 + 3 * Math.sin((2 * Math.PI * i) / 16))
+    const record = readCSV('t_s,a_m_s2\n' + tone.map((x, i) => [i / 256, x].join(',')).join('\n'))
+    const opt = { ...single.signal, window: 'Rectangular' }
+    for (const window of ['Rectangular', 'Hann', 'Hamming', 'Blackman']) {
+      const s = analyze(record, { ...opt, window })
+      near(s.peaks[0].hz, 16)
+      near(s.peaks[0].amp, 3, 0.001)
+      near(s.rms, 3 / Math.sqrt(2))
+      near(s.integral, s.weighted, 1e-9)
+    }
+    const alt = analyze(
+      { ...record, samples: tone.map((_, i) => 2 + (-1) ** i) },
+      { ...opt, center: false },
+    )
+    near(alt.rows.at(-1).amp, 1)
+    near(alt.rows[0].amp, 2)
+    near(alt.integral, 5)
+    const recovered = readCSV(traceCSV(r))
+    assert.deepEqual(recovered.samples, r.a)
+    for (const bad of [
+      '',
+      't_s,a_m_s2\n0,1',
+      't_s,a_m_s2\n' + tone.map((x, i) => [i === 4 ? 0 : i, x].join(',')).join('\n'),
+      traceCSV(r).replace('0,0,', '0,,').replace('a_m_s2', 'missing'),
+    ])
+      assert.throws(() => readCSV(bad))
+
+    console.log('STEP 22 PASS')
+  }
 } finally {
   await server.close()
 }

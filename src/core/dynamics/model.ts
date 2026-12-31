@@ -6,6 +6,20 @@ export const stage = z.object({
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    signal: z
+      .object({
+        window: z.enum(['Rectangular', 'Hann', 'Hamming', 'Blackman']).default('Hann'),
+        center: z.boolean().default(true),
+        external: z.boolean().default(false),
+        record: z
+          .object({
+            start: z.number().min(-1e8).max(1e8),
+            rate: z.number().min(0.01).max(1e6),
+            samples: z.array(z.number().min(-1e10).max(1e10)).min(16).max(16385),
+          })
+          .optional(),
+      })
+      .prefault({}),
     harmonic: z
       .object({
         start: z.number().min(0).max(1000).default(0),
