@@ -14,7 +14,9 @@ import { Design } from './Design'
 import { Validation } from './Validation'
 import { Decay } from './Decay'
 import { Calibration } from './Calibration'
-const views = [Transient, Harmonic, Signals, Fatigue, Design, Validation, Decay, Calibration]
+import { lazy } from 'react'
+const Replay = lazy(() => import('./Replay'))
+const views = [Transient, Harmonic, Signals, Fatigue, Design, Validation, Decay, Calibration, Replay]
 type State = { c: Model; trace?: Response; issue?: string }
 export default function Workspace() {
   const t = useT(),
@@ -32,6 +34,7 @@ export default function Workspace() {
     t('Compare', '응답 비교'),
     t('Damping estimate', '감쇠 추정'),
     t('Calibrate', '모델 보정'),
+    t('3D replay', '3D 재생'),
   ]
   const Active = views[tab]
   useEffect(() => {

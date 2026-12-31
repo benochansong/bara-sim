@@ -46,6 +46,14 @@ export const experiment = z
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    replay: z
+      .object({
+        speed: z.number().min(0.001).max(2).default(0.25),
+        gain: z.number().min(0.01).max(2).default(1),
+        loop: z.boolean().default(true),
+        ghost: z.boolean().default(true),
+      })
+      .prefault({}),
     calibration: z
       .object({
         lo: z.number().min(0.1).max(5).default(0.6),

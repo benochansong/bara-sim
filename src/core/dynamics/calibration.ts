@@ -47,7 +47,7 @@ export function calibrate(c: Model, progress: (completed: number, total: number)
         seen.add(id)
         let response
         try {
-          response = transient(updated(c, ratio, zeta))
+          response = transient(updated(c, ratio, zeta), false)
         } catch {
           continue
         }

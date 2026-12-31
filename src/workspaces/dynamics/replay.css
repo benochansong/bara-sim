@@ -1,0 +1,84 @@
+.dy-replay select,
+.dy-replay label select {
+  width: auto;
+  max-width: 160px;
+}
+.dy-rig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 10px;
+  margin: 12px 0;
+}
+.dy-scene {
+  background: radial-gradient(ellipse at 48% 46%, #193953, #0a1524 75%);
+  border: 1px solid #254562;
+  position: relative;
+  border-radius: 7px;
+  height: clamp(335px, 44vh, 580px);
+  overflow: hidden;
+}
+.dy-scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+.dy-scene span,
+.dy-scene small,
+.dy-scene p {
+  pointer-events: none;
+  position: absolute;
+  padding: 5px 8px;
+  left: 10px;
+  background: #0b1624cc;
+  border-radius: 4px;
+}
+.dy-scene span {
+  top: 10px;
+  color: #7ed9ff;
+}
+.dy-scene small {
+  bottom: 10px;
+  color: #ffc285;
+}
+.dy-scene p {
+  top: 40%;
+}
+.dy-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dy-stages button {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  padding: 11px;
+}
+.dy-motion {
+  display: block;
+  background: #091422;
+  width: 100%;
+  height: 92px;
+  border-radius: 6px;
+  margin-top: 8px;
+  cursor: crosshair;
+}
+.dy-replay input[type='range'] {
+  accent-color: #ffbb63;
+  padding: 0;
+}
+@container (max-width:825px) {
+  .dy-rig {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dy-stages {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .dy-stages button {
+    padding: 7px;
+  }
+  .dy-stages small {
+    width: 100%;
+  }
+}

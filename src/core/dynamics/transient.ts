@@ -32,7 +32,7 @@ export function modes(c: Model) {
     .sort((a, b) => a.w - b.w)
 }
 
-export function transient(c: Model) {
+export function transient(c: Model, collectStages = true) {
   const modal = modes(c),
     dt = 1 / c.rate,
     n = c.rate * c.duration
@@ -53,6 +53,7 @@ export function transient(c: Model) {
     spring = x.slice(),
     time = x.map((_, i) => i * dt),
     force = time.map(load)
+  const tracks = collectStages ? c.stages.map(() => ({ x: x.slice(), v: v.slice() })) : []
   let initial = 0,
     work = 0,
     loss = 0,
@@ -81,6 +82,10 @@ export function transient(c: Model) {
         u = rate
         g = next
       }
+      for (let j = 0; j < tracks.length; j++) {
+        tracks[j].x[i] += shape[j] * q
+        tracks[j].v[i] += shape[j] * u
+      }
       x[i] += probe * q
       v[i] += probe * u
       a[i] += probe * g
@@ -90,7 +95,7 @@ export function transient(c: Model) {
   }
   const error = initial + work - loss - final
   check(Math.abs(error) <= 1e-7 * Math.max(1, initial, Math.abs(work), loss, final), 'ENERGY')
-  return { modal, time, force, x, v, a, spring, initial, work, loss, final, error }
+  return { tracks, modal, time, force, x, v, a, spring, initial, work, loss, final, error }
 }
 export type Response = ReturnType<typeof transient>
 export function traceCSV(r: Response) {

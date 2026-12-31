@@ -322,6 +322,36 @@ try {
 
     console.log('STEP 29 PASS')
   }
+  {
+    const { pose, modePose, motionCSV } = await core('dynamics/replay')
+    for (const n of [1, 2, 3]) {
+      const c = example(n),
+        out = transient(c)
+      for (let j = 0; j < n; j++) {
+        const measured = transient({ ...c, sensor: j })
+        assert.deepEqual(measured.x, out.tracks[j].x)
+        assert.deepEqual(measured.v, out.tracks[j].v)
+        for (const i of [0, 1, 111, out.time.length - 1]) {
+          const p = pose(out, out.time[i])[j]
+          near(p.x, measured.x[i], 1e-12)
+          near(p.v, measured.v[i], 1e-9)
+        }
+      }
+      for (const m of out.modal) {
+        const initial = modePose(m, 0),
+          reverse = modePose(m, 0.5 / m.hz)
+        near(Math.max(...initial.map(Math.abs)), 1)
+        initial.forEach((v, i) => near(v, -reverse[i]))
+      }
+      const csv = motionCSV(out).split('\n')
+      assert.equal(csv.length, out.time.length + 1)
+      assert.equal(csv[0].split(',').length, 1 + n * 2)
+    }
+    const t = 0.01
+    near(pose(r, t)[0].x, 0.002 * Math.cos(t * omega), 1e-7)
+    assert.throws(() => pose(r, -1))
+    console.log('STEP 30 PASS')
+  }
 } finally {
   await server.close()
 }

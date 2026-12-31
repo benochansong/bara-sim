@@ -948,6 +948,37 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics30: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('3D replay')
+        await p.locator('.dy-scene canvas').waitFor()
+        const next = p.getByTitle('Next sample', { exact: true })
+        await next.click()
+        const seek = p.getByLabel('Replay time', { exact: true })
+        assert.ok(+(await seek.inputValue()) > 0)
+        await click('Play motion')
+        await p.getByText('Pause motion', { exact: true }).waitFor()
+        await click('Pause motion')
+        await click('Mode shape')
+        await p.getByLabel('Select mode').selectOption('1')
+        await title('Reset camera')
+        await p.getByText('m1', { exact: true }).last().click()
+        for (const label of ['PNG', 'Motion CSV']) {
+          const dl = p.waitForEvent('download')
+          await click(label)
+          assert.ok((await readFile(await (await dl).path())).length > 500)
+        }
+        await click('Response')
+        await title('Next sample')
+        await click('Save playback settings')
+        await p.locator('.dy-scene canvas').waitFor()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('3D 재생', { exact: true }).waitFor()
+
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')
