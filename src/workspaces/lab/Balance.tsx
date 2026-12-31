@@ -9,6 +9,7 @@ export function sections(fields: Field[]) {
     waterSize: 'Reservoir|저수조',
     baseScale: 'Time series|시계열',
     night: 'Rates|단가',
+    allowBase: 'Study targets|공급 목표',
     stressBase: 'Stress cases|변동 조건',
     wearRate: 'Valuation|비용 가정',
     gridLimit: 'Grid & outage|계통과 정전',

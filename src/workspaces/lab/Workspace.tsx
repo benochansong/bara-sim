@@ -1,4 +1,5 @@
 import { Choices } from './Choices'
+import { Targets } from './Targets'
 import { Balance } from './Balance'
 import { Matrix } from './Matrix'
 import { Level } from './Level'
@@ -272,6 +273,7 @@ export default function Workspace() {
                   <Yard key={study.id} frames={r.scene} stage={study.id} />
                 </Suspense>
               )}
+              {r.checks && <Targets checks={r.checks} />}
               {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}

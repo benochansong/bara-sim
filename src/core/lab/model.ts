@@ -18,6 +18,7 @@ export type Audit = {
   source: string
 }
 export type Result = {
+  checks?: ReturnType<typeof import('./cases/98').assess>['checks']
   scene?: import('./cases/91').SceneFrame[]
   summary?: { columns: [string, string][]; rows: number[][] }
   audit?: Audit
