@@ -261,6 +261,37 @@ try {
     assert.throws(() => dynamics.parse({ signal: { processing: band } }))
     console.log('STEP 27 PASS')
   }
+  {
+    const { estimate } = await core('dynamics/decay')
+    const c = example(1),
+      s = { start: 0, rate: 512, samples: transient(c).a }
+    const test = estimate(s, c.decay)
+    assert.equal(test.accepted, true)
+    near(test.zeta, c.damping, 0.0001)
+    near(test.natural, modes(c)[0].hz, 0.003)
+    const synth = (z) => ({
+      ...s,
+      samples: Array.from(
+        { length: 1024 },
+        (_, i) =>
+          4.8 +
+          2 *
+            Math.exp((-z * 2 * Math.PI * 11 * i) / 512) *
+            Math.cos((2 * Math.PI * 11 * Math.sqrt(1 - z * z) * i) / 512 + 0.2),
+      ),
+    })
+    const known = estimate(synth(0.035), c.decay)
+    console.log('Synthetic decay', known.zeta, known.natural, known.r2)
+    assert.equal(known.accepted, true)
+    near(known.zeta, 0.035, 0.00002)
+    near(known.natural, 11, 0.001)
+    for (const z of [0, -0.02]) assert.equal(estimate(synth(z), c.decay).accepted, false)
+    assert.throws(() => estimate({ ...s, samples: Array(200).fill(1) }, c.decay))
+    assert.throws(() => estimate(s, { ...c.decay, end: 0.05 }))
+    assert.throws(() => estimate(s, { ...c.decay, start: 1, end: 0.5 }))
+
+    console.log('STEP 28 PASS')
+  }
 } finally {
   await server.close()
 }

@@ -12,7 +12,8 @@ import { Signals } from './Signals'
 import { Fatigue } from './Fatigue'
 import { Design } from './Design'
 import { Validation } from './Validation'
-const views = [Transient, Harmonic, Signals, Fatigue, Design, Validation]
+import { Decay } from './Decay'
+const views = [Transient, Harmonic, Signals, Fatigue, Design, Validation, Decay]
 type State = { c: Model; trace?: Response; issue?: string }
 export default function Workspace() {
   const t = useT(),
@@ -28,6 +29,7 @@ export default function Workspace() {
     t('Fatigue', '피로'),
     t('Design study', '설계 탐색'),
     t('Compare', '응답 비교'),
+    t('Damping estimate', '감쇠 추정'),
   ]
   const Active = views[tab]
   useEffect(() => {

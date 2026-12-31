@@ -898,6 +898,28 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics28: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Damping estimate')
+        await click('Single')
+        await p.getByText('Consistent decay', { exact: true }).waitFor()
+        const dl = p.waitForEvent('download')
+        await click('CSV')
+        await dl
+        await click('Apply damping')
+        await p.locator('.dy-mode').waitFor()
+        await title('Undo')
+        await click('Damping estimate')
+        await p.getByText('Consistent decay', { exact: true }).waitFor()
+        await click('Building')
+        await p.getByText(/Sustained forcing/).waitFor()
+        await click('Single')
+        await p.getByText('Consistent decay', { exact: true }).waitFor()
+
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

@@ -46,6 +46,13 @@ export const experiment = z
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    decay: z
+      .object({
+        start: z.number().min(0).max(2e6).default(0),
+        end: z.number().min(0).max(2e6).default(0),
+        floor: z.number().min(0.01).max(90).default(5),
+      })
+      .prefault({}),
     validation: z
       .object({
         baseline: experiment.optional(),
