@@ -1,5 +1,7 @@
+import { Level } from './Level'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
+import { SlidersHorizontal } from 'lucide-react'
 import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
@@ -17,8 +19,9 @@ const groups = [
   'Thermal storage|열저장',
   'Plant operations|설비 운전',
   'Pump bench|펌프 시험',
+  'Level control|수위 제어',
 ]
-const icons = [Fan, Waves, Thermometer, Network, Gauge]
+const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
     ko = useEditor((s) => s.ko),
@@ -168,6 +171,7 @@ export default function Workspace() {
                   </div>
                 ))}
               </div>
+              {study.id >= 56 && study.id <= 59 && <Level rows={r.rows} />}
               {r.review && <Review result={r} />}
               <div className="dy-box">
                 <div className="dy-row">
