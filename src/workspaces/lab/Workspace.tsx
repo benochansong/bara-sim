@@ -68,7 +68,7 @@ export default function Workspace() {
     section = Math.floor((study.id - 31) / 5)
   const [axis, choose] = useState(1)
   const site = study.fields.some(([key]) => key === 'siteBase')
-  const grouped = (study.id >= 46 && study.id <= 50) || site
+  const grouped = (study.id >= 46 && study.id <= 50) || site || study.id >= 83
   const solve = (values: Values, sources?: Sources) => {
     try {
       return { result: run(study, values, sources) }
@@ -144,7 +144,7 @@ export default function Workspace() {
             study.fields.some((f) => f[0] === 'flowSet')) && <CurveFile />}
           {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
-            : site
+            : site || study.id >= 83
               ? sections(study.fields).map(([name, f]) => [label(name), f] as const)
               : ([
                   [t('Operation', '운전'), study.fields.slice(25)],

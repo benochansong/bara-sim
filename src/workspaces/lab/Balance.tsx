@@ -6,6 +6,10 @@ import { fmt } from '../dynamics/common'
 export function sections(fields: Field[]) {
   const headers: Record<string, string> = {
     litres: 'Thermal store|축열조',
+    waterSize: 'Reservoir|저수조',
+    baseScale: 'Time series|시계열',
+    night: 'Rates|단가',
+    gridLimit: 'Grid & outage|계통과 정전',
     hp: 'Heat pump & loads|열펌프·부하',
     diam: 'Pipe & pump|배관·펌프',
     drop: 'Operation|운전',
