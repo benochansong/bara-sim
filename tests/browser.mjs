@@ -1182,6 +1182,21 @@ try {
         await click('Restore demo')
         assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 3)
       },
+      supply85: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Coupled supply')
+        await p.locator('[data-study="85"]').click()
+        await p.getByTestId('summary').waitFor()
+        const input = p.getByLabel('Outage duration · min')
+        await input.fill('51')
+        await input.press('Enter')
+        await p.locator('.plant [role=alert]').waitFor()
+        await title('Undo')
+        await p.getByTestId('summary').waitFor()
+        await p.locator('header select').selectOption('ko')
+        await p.getByRole('heading', { name: '공급 성능 비교' }).waitFor()
+        assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 2)
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()
