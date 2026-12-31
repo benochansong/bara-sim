@@ -1,5 +1,9 @@
 # BARA SIM
 
+[STEP 19–25 · 실행 방법, 단계별 프롬프트와 검증 보고서](docs/STEP19-25.ko.md)
+
+DYNAMICS(진동 해석)에서 시간 응답, 주파수 응답, 신호 분석, 피로, 설계 탐색, 응답 비교를 실행할 수 있습니다. ELECTROTHERMAL(전기·열 연성)에서는 전류 집중과 발열을 계산하고 온도장을 FEM에 전달합니다.
+
 [STEP 19 · 전기·열 연성 해석](docs/STEP19/REPORT.ko.md) · [프롬프트](docs/STEP19/PROMPT.ko.md)
 
 [STEP 14–18 개발 및 검증 보고서](docs/STEP14-18.ko.md)

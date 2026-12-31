@@ -9,7 +9,10 @@ export function Setup({ c, change }: Inputs) {
       <h3>{t('Model library', '모델 예제')}</h3>
       <div className="dy-row">
         {[t('Single', '단일 질량'), t('Machine', '장비 받침대'), t('Building', '건물')].map((s, i) => (
-          <button key={i} onClick={() => change(example(i + 1))}>
+          <button
+            key={i}
+            onClick={() => change({ ...example(i + 1), signal: c.signal, validation: c.validation })}
+          >
             {s}
           </button>
         ))}

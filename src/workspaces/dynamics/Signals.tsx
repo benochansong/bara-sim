@@ -20,7 +20,11 @@ export function Signals({ c, r, change }: View) {
     try {
       if (f.size > 4000000) throw Error()
       const record = readCSV(await f.text())
-      if (get().project.dynamics === c && get().page === 'dynamics') patch({ record, external: true })
+      if (get().project.dynamics === c && get().page === 'dynamics')
+        change({
+          signal: { ...s, record, external: true },
+          validation: { ...c.validation, useCsv: true, lag: 0 },
+        })
     } catch {
       warn(true)
     }
@@ -49,7 +53,14 @@ export function Signals({ c, r, change }: View) {
           />
           <button onClick={() => file.current?.click()}>{t('Import CSV', 'CSV 입력')}</button>
           {s.record && (
-            <button onClick={() => patch({ record: undefined, external: false })}>
+            <button
+              onClick={() =>
+                change({
+                  signal: { ...s, record: undefined, external: false },
+                  validation: { ...c.validation, useCsv: false, lag: 0 },
+                })
+              }
+            >
               {t('Remove record', '표본 제거')}
             </button>
           )}

@@ -3,9 +3,41 @@ export const stage = z.object({
   mass: z.number().min(0.01).max(1e7),
   stiffness: z.number().min(0.01).max(1e10),
 })
+export const experiment = z
+  .object({
+    stages: z
+      .array(stage)
+      .min(1)
+      .max(6)
+      .default([
+        { mass: 120, stiffness: 240000 },
+        { mass: 75, stiffness: 135000 },
+      ]),
+    source: z.int().min(0).max(5).default(1),
+    sensor: z.int().min(0).max(5).default(1),
+    damping: z.number().min(0).max(1).default(0.025),
+    drive: z.enum(['release', 'pulse', 'sine']).default('pulse'),
+    force: z.number().min(-1e8).max(1e8).default(160),
+    offset: z.number().min(-1000).max(1000).default(2),
+    frequency: z.number().min(0.01).max(1000).default(5),
+    pulse: z.number().min(0.001).max(8).default(0.06),
+    rate: z
+      .union([z.literal(128), z.literal(256), z.literal(512), z.literal(1024), z.literal(2048)])
+      .default(512),
+    duration: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]).default(2),
+  })
+  .refine((c) => Math.max(c.sensor, c.source) < c.stages.length)
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    validation: z
+      .object({
+        baseline: experiment.optional(),
+        useCsv: z.boolean().default(false),
+        lag: z.number().min(-1000000).max(1000000).default(0),
+        goal: z.number().min(0).max(1e9).default(0.1),
+      })
+      .prefault({}),
     design: z
       .object({
         m0: z.number().min(0.1).max(5).default(0.8),
@@ -54,26 +86,7 @@ export const dynamics = z
         travel: z.number().positive().max(1000).default(1),
       })
       .prefault({}),
-    stages: z
-      .array(stage)
-      .min(1)
-      .max(6)
-      .default([
-        { mass: 120, stiffness: 240000 },
-        { mass: 75, stiffness: 135000 },
-      ]),
-    source: z.int().min(0).max(5).default(1),
-    sensor: z.int().min(0).max(5).default(1),
-    damping: z.number().min(0).max(1).default(0.025),
-    drive: z.enum(['release', 'pulse', 'sine']).default('pulse'),
-    force: z.number().min(-1e8).max(1e8).default(160),
-    offset: z.number().min(-1000).max(1000).default(2),
-    frequency: z.number().min(0.01).max(1000).default(5),
-    pulse: z.number().min(0.001).max(8).default(0.06),
-    rate: z
-      .union([z.literal(128), z.literal(256), z.literal(512), z.literal(1024), z.literal(2048)])
-      .default(512),
-    duration: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]).default(2),
+    ...experiment.shape,
   })
   .refine((c) => Math.max(c.sensor, c.source) < c.stages.length)
 export type Model = z.infer<typeof dynamics>

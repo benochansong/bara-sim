@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
@@ -762,6 +763,67 @@ try {
         await click('Design study')
         await click('Explore grid')
         await p.locator('.dy tbody tr').first().waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
+      dynamics25: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Compare')
+        await click('Pin simulation')
+        await p.getByText('Within target', { exact: true }).waitFor()
+        const mass = p.getByLabel('m2', { exact: true })
+        await mass.fill('97')
+        await mass.press('Enter')
+        await p.getByText('Above target', { exact: true }).waitFor()
+        await click('Estimate lag')
+        await p.locator('.dy-chart').first().waitFor()
+        for (const format of ['JSON', 'CSV', 'HTML']) {
+          const dl = p.waitForEvent('download')
+          await click(format)
+          const result = await dl
+          assert.ok(result.suggestedFilename().endsWith('.' + format.toLowerCase()))
+          const data = await readFile(await result.path(), 'utf8')
+          if (format === 'JSON') {
+            const report = JSON.parse(data)
+            assert.equal(report.model.stages[1].mass, 97)
+            assert.equal(report.model.validation.baseline.stages[1].mass, 75)
+            assert.equal(report.reference.samples.length, 1025)
+          }
+          if (format === 'HTML') {
+            const doc = await b.newPage()
+            await doc.setContent(data)
+            assert.equal(await doc.locator('polyline').count(), 2)
+            assert.equal(await doc.locator('script').count(), 0)
+            await doc.getByText('Pinned simulation', { exact: true }).waitFor()
+            await doc.close()
+          }
+          if (format === 'CSV') assert.match(data, /^model_s,reference_relative_s,/)
+        }
+        await click('Time response')
+        const raw = p.waitForEvent('download')
+        await click('CSV')
+        const path = await (await raw).path()
+        await click('Signal analysis')
+        await p.locator('.dy input[type=file]').setInputFiles(path)
+        await p.getByRole('button', { name: 'Remove record' }).waitFor()
+        await click('Compare')
+        await p.getByText('Within target', { exact: true }).waitFor()
+        assert.equal(
+          await p.getByText('Imported CSV', { exact: true }).getAttribute('aria-pressed'),
+          'true',
+        )
+        await click('Pinned simulation')
+        await p.getByText('Above target', { exact: true }).waitFor()
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('DYNAMICS')
+        await click('Compare')
+        await p.locator('.dy-chart').first().waitFor()
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('응답 비교', { exact: true }).first().waitFor()
+        await p.locator('.dy-chart').first().waitFor()
         await p.setViewportSize({ width: 390, height: 844 })
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })

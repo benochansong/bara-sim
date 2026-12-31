@@ -166,6 +166,44 @@ try {
 
     console.log('STEP 24 PASS')
   }
+  {
+    const { compare, align, reference, comparisonCSV } = await core('dynamics/validation')
+    const { experiment } = await core('dynamics/model')
+    const { htmlReport } = await server.ssrLoadModule('/src/workspaces/dynamics/report.ts')
+    const model = dynamics.parse({ ...single, validation: { baseline: experiment.parse(single) } })
+    const record = reference(model)
+    const same = compare(r, record, 0)
+    near(same.rmse, 0)
+    near(same.correlation, 1)
+    const shifted = compare(r, { ...record, samples: record.samples.map((v) => v + 2) }, 0)
+    near(shifted.bias, -2)
+    near(shifted.rmse, 2)
+    const line = {
+      ...r,
+      time: Array.from({ length: 101 }, (_, i) => i / 100),
+      a: Array.from({ length: 101 }, (_, i) => i / 10),
+    }
+    const linear = { rate: 50, start: 132, samples: Array.from({ length: 51 }, (_, i) => i / 5) }
+    near(compare(line, linear, 0).rmse, 0)
+    const flat = { ...linear, samples: linear.samples.map(() => 0) }
+    assert.equal(compare(line, flat, 0).correlation, null)
+    assert.equal(compare(line, flat, 0).normalized, null)
+    assert.throws(() => align(line, flat, 0))
+    assert.throws(() => compare(line, linear, 990))
+    const delayed = { ...record, samples: [...Array(12).fill(0), ...record.samples.slice(0, -12)] }
+    near(align(r, delayed, 0), 12000 / single.rate)
+    near(compare(r, delayed, 12000 / single.rate).rmse, 0)
+    assert.equal(comparisonCSV(same).split('\n').length, r.time.length + 1)
+    const title = '<script>bad()</script>'
+    const report = htmlReport(title, model, same, record, (a) => a)
+    assert.ok(report.includes('&lt;script&gt;') && !report.includes('<script>'))
+    assert.deepEqual(
+      schema.parse(JSON.parse(JSON.stringify({ ...blank(), dynamics: model }))).dynamics,
+      model,
+    )
+
+    console.log('STEP 25 PASS')
+  }
 } finally {
   await server.close()
 }

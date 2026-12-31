@@ -102,6 +102,11 @@
   width: 96px;
   color: #edf5ff;
 }
+.dy label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
 .dy input::-webkit-inner-spin-button {
   appearance: none;
 }
