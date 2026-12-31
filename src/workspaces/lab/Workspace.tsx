@@ -1,3 +1,6 @@
+import { CurveFile } from './Sources'
+import type { Sources } from '../../core/lab/sources'
+import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
 import { edit, useEditor, useT } from '../../stores/editor'
@@ -13,8 +16,9 @@ const groups = [
   'Hydraulics|배관 수리',
   'Thermal storage|열저장',
   'Plant operations|설비 운전',
+  'Pump bench|펌프 시험',
 ]
-const icons = [Fan, Waves, Thermometer, Network]
+const icons = [Fan, Waves, Thermometer, Network, Gauge]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
     ko = useEditor((s) => s.ko),
@@ -24,17 +28,21 @@ export default function Workspace() {
   const study = catalog.find((s) => s.id === lab.id) ?? catalog[0],
     section = Math.floor((study.id - 31) / 5)
   const [axis, choose] = useState(1)
-  const solve = (values: Values) => {
+  const grouped = study.id >= 46 && study.id <= 50
+  const solve = (values: Values, sources?: Sources) => {
     try {
-      return { result: run(study, values) }
+      return { result: run(study, values, sources) }
     } catch (e) {
       return { error: e instanceof Error ? e.message : 'Invalid model|모델 오류' }
     }
   }
-  const { result: r, error } = useMemo(() => solve(lab.values), [study, lab.values])
+  const { result: r, error } = useMemo(
+    () => solve(lab.values, lab.sources),
+    [study, lab.values, lab.sources],
+  )
   const column = r?.columns[axis] ? axis : 1
   const pin = lab.pin?.id === study.id ? lab.pin : undefined
-  const ref = useMemo(() => (pin ? solve(pin.values).result : undefined), [pin, study])
+  const ref = useMemo(() => (pin ? solve(pin.values, pin.sources).result : undefined), [pin, study])
   const same =
     r && ref && r.rows.length === ref.rows.length && r.rows.every((row, i) => row[0] === ref.rows[i][0])
   function switchStudy(id: number) {
@@ -88,7 +96,8 @@ export default function Workspace() {
               <RotateCcw />
             </button>
           </div>
-          {(study.id < 46
+          {study.id >= 51 && study.id <= 55 && <CurveFile />}
+          {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
             : ([
                 [t('Operation', '운전'), study.fields.slice(25)],
@@ -107,7 +116,7 @@ export default function Workspace() {
                 onValue={(x) => change({ values: { ...lab.values, [key]: x } })}
               />
             ))
-            return study.id < 46 ? (
+            return !grouped ? (
               controls
             ) : (
               <details key={study.id + '-' + i} open={i === 0}>
@@ -129,7 +138,11 @@ export default function Workspace() {
             {study.id === 50 && <ReviewActions study={study} r={r} />}
             <button
               disabled={!pin && !r}
-              onClick={() => change({ pin: pin ? undefined : { id: study.id, values: lab.values } })}
+              onClick={() =>
+                change({
+                  pin: pin ? undefined : { id: study.id, values: lab.values, sources: lab.sources },
+                })
+              }
             >
               <Pin />
               {pin ? t('Unpin', '기준 해제') : t('Pin result', '기준 고정')}
@@ -188,7 +201,11 @@ export default function Workspace() {
                 <summary>
                   {t('Data table', '결과 표')} · {r.rows.length}
                 </summary>
-                <Table rows={r.rows} labels={r.columns.map(([n, u]) => label(n) + ' · ' + u)} />
+                <Table
+                  key={study.id}
+                  rows={r.rows}
+                  labels={r.columns.map(([n, u]) => label(n) + ' · ' + u)}
+                />
               </details>
             </>
           ) : (

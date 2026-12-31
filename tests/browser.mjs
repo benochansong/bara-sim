@@ -1012,6 +1012,28 @@ try {
         assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      pump51: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Pump bench')
+        await click('Pin result')
+        const file = p.locator('.plant input[type=file]')
+        const send = (buffer) =>
+          file.setInputFiles({ name: 'pump.csv', mimeType: 'text/csv', buffer: Buffer.from(buffer) })
+        await send('broken')
+        await p.locator('.plant [role=alert]').waitFor()
+        await send('flow_Lps,head_m,efficiency_pct\n2,50,40\n10,42,77\n22,7,48')
+        await p.getByText('Imported curve').waitFor()
+        await p.getByText(/Δ /).first().waitFor()
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('LAB')
+        await p.getByText('Imported curve').waitFor()
+        await click('Use example')
+        await p.getByText('Example curve').waitFor()
+        await title('Undo')
+        await p.getByText('Imported curve').waitFor()
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()

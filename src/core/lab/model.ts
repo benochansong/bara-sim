@@ -1,11 +1,13 @@
 import { z } from 'zod'
+import { sources, type Sources } from './sources'
 
 const inputs = z.record(z.string().regex(/^[a-z][a-zA-Z0-9]{0,40}$/), z.number())
 export const lab = z.object({
   version: z.literal(1).default(1),
   id: z.int().min(31).default(31),
   values: inputs.default({}),
-  pin: z.object({ id: z.int(), values: inputs }).optional(),
+  sources: sources.optional(),
+  pin: z.object({ id: z.int(), values: inputs, sources: sources.optional() }).optional(),
 })
 export type Field = [key: string, label: string, unit: string, value: number, min: number, max: number]
 export type Values = Record<string, number>
@@ -20,7 +22,7 @@ export type Study = {
   name: string
   note: string
   fields: Field[]
-  solve: (p: Values) => Result
+  solve: (p: Values, data: Sources) => Result
 }
 export function ensure(condition: unknown, message: string): asserts condition {
   if (!condition) throw Error(message)
@@ -35,8 +37,8 @@ export function inputsFor(study: Study, values: Values) {
   }
   return p
 }
-export function run(study: Study, values: Values) {
-  const r = study.solve(inputsFor(study, values))
+export function run(study: Study, values: Values, data: Sources = {}) {
+  const r = study.solve(inputsFor(study, values), data)
   ensure(
     r.rows.length >= 2 &&
       r.rows.every((row) => row.length === r.columns.length && row.every(Number.isFinite)) &&
