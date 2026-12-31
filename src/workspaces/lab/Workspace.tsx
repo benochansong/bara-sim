@@ -41,6 +41,7 @@ export default function Workspace() {
     [study, lab.values, lab.sources],
   )
   const column = r?.columns[axis] ? axis : 1
+  const companion = r?.pair?.[0] === column ? r.pair[1] : undefined
   const pin = lab.pin?.id === study.id ? lab.pin : undefined
   const ref = useMemo(() => (pin ? solve(pin.values, pin.sources).result : undefined), [pin, study])
   const same =
@@ -184,10 +185,22 @@ export default function Workspace() {
                   ys={r.rows.map((row) => row[column])}
                   xUnit={r.columns[0][1]}
                   yUnit={r.columns[column][1]}
-                  second={same ? ref.rows.map((row) => row[column]) : undefined}
+                  second={
+                    same
+                      ? ref.rows.map((row) => row[column])
+                      : !ref && companion
+                        ? r.rows.map((row) => row[companion])
+                        : undefined
+                  }
                 />
                 <small>
                   {label(r.columns[0][0])} · {r.columns[0][1]}{' '}
+                  {!ref && companion && (
+                    <strong style={{ color: '#ffb75c' }}>
+                      {' '}
+                      / {t('Orange', '주황')} · {label(r.columns[companion][0])}
+                    </strong>
+                  )}
                   {ref &&
                     (same
                       ? t(' / Orange = pinned result', ' / 주황 = 기준')
