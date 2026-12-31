@@ -1,3 +1,4 @@
+import { Choices } from './Choices'
 import { Balance } from './Balance'
 import { Matrix } from './Matrix'
 import { Level } from './Level'
@@ -249,6 +250,15 @@ export default function Workspace() {
                     labels={r.summary.columns.map(([k, u]) => label(k) + (u === '1' ? '' : ' · ' + u))}
                   />
                 </div>
+              )}
+              {study.id === 90 && (
+                <Choices
+                  rows={r.rows}
+                  apply={(leadMin, waterFirst) => {
+                    choose(1)
+                    change({ id: 85, values: { ...lab.values, leadMin, waterFirst } })
+                  }}
+                />
               )}
               {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}

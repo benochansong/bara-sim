@@ -1197,6 +1197,23 @@ try {
         await p.getByRole('heading', { name: '공급 성능 비교' }).waitFor()
         assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 2)
       },
+      choice90: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Scenario planning')
+        await p.locator('[data-study="90"]').click()
+        const row = p.getByTestId('plans').locator('button')
+        await row.first().waitFor()
+        assert.equal(await row.count(), 8)
+        await row.nth(3).click()
+        await p.getByRole('heading', { name: 'Service comparison' }).waitFor()
+        assert.equal(await p.getByLabel('Preparation time · min').inputValue(), '0')
+        await title('Undo')
+        await row.first().waitFor()
+        await p.locator('header select').selectOption('ko')
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()
