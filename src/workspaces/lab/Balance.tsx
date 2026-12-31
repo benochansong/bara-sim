@@ -11,6 +11,7 @@ export function sections(fields: Field[]) {
     drop: 'Operation|운전',
     flowSet: 'Water supply|급수 설비',
     siteBase: 'Site loads|사업장 부하',
+    tolKW: 'Review limits|검토 기준',
     pvRated: 'Solar|태양광',
     saleCap: 'Export|판매',
     packKWh: 'Battery|배터리',
