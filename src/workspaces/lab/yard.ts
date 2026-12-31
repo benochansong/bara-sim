@@ -154,6 +154,37 @@ export function createYard(canvas: HTMLCanvasElement, stage: number) {
       })
     }
   }
+  if (stage >= 93) {
+    const panel = metal(0x134892, 0.08),
+      light = metal(0x43e4ae)
+    const slab = new T.Group()
+    slab.position.set(2.35, 1.22, 1.95)
+    slab.rotation.x = 0.32
+    scene.add(slab)
+    function tile(x: number, z: number, w: number, d: number, y: number, material: T.Material) {
+      const m = box(x, y, z, w, 0.055, d, material)
+      slab.add(m)
+    }
+    tile(0, 0, 4.55, 2.43, 0, steel)
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 4; j++) tile((i - 3.5) * 0.56, (j - 1.5) * 0.59, 0.525, 0.555, 0.055, panel)
+    for (const x of [0.38, 2.35, 4.3])
+      for (const z of [1, 2.88]) {
+        const height = 1.22 - (z - 1.95) * 0.33
+        box(x, height / 2, z, 0.095, height, 0.095, steel)
+        box(x, 0.1, z, 0.36, 0.18, 0.38, dark)
+      }
+    box(5.15, 0.9, 0.3, 0.68, 1.8, 1.15, steel)
+    box(5.15, 1, 0.89, 0.55, 1.2, 0.07, base)
+    box(5.15, 1.22, 0.94, 0.36, 0.18, 0.04, light)
+    cylinder(5.15, 1.97, 0.3, 0.115, 0.34, light)
+    for (let i = 0; i < 3; i++) box(5.15, 0.67 + 0.09 * i, 0.945, 0.4, 0.035, 0.04, steel)
+    updates.push((f) => {
+      panel.emissive.setRGB(0.006, 0.08, 0.27).multiplyScalar(Math.min(1.4, f.pv / 40))
+      light.color.setHex(f.offline ? 0xff802f : 0x35d4ac)
+      light.emissive.setHex(f.offline ? 0xb23801 : 0x047451)
+    })
+  }
   function draw() {
     gl.render(scene, camera)
   }

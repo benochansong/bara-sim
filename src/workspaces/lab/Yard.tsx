@@ -79,6 +79,11 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
             {t('Pump', '급수')} {fmt(x.pump, 2)} kW · {t('HP', '열펌프')} {fmt(x.hp, 2)} kW
           </span>
         )}
+        {stage >= 93 && (
+          <span>
+            PV {fmt(x.pv, 1)} kW · {x.offline ? t('Isolated', '계통 분리') : t('On grid', '계통 연결')}
+          </span>
+        )}
         <small>{t('Schematic · drag to orbit', '개념 모형 · 드래그로 회전')}</small>
       </div>
     </div>
