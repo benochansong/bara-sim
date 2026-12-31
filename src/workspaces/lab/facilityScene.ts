@@ -196,6 +196,26 @@ export function createYard(canvas: HTMLCanvasElement, stage: number) {
       alert.color.setHex(bad ? 0xff5338 : 0x578392)
     })
   }
+  const locations = [
+    [-4.15, 1.55, -0.8],
+    [-1.48, 1.55, -0.8],
+    [2.5, 1.3, -1.58],
+    [2.35, 1.2, 1.95],
+    [-2.75, 0.95, 2],
+  ]
+  function focus(id: number) {
+    const [x, y, z] = locations[id]
+    controls.target.set(x, y, z)
+    camera.position.set(x + 3, y + 6, z + 16)
+    camera.zoom = id === 4 ? 2.2 : 2
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
+  function png() {
+    draw()
+    return canvas.toDataURL('image/png')
+  }
   function draw() {
     gl.render(scene, camera)
   }
@@ -228,6 +248,8 @@ export function createYard(canvas: HTMLCanvasElement, stage: number) {
   size()
   return {
     home,
+    focus,
+    png,
     update(f: SceneFrame) {
       updates.forEach((fn) => fn(f))
       draw()

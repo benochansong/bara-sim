@@ -1214,6 +1214,36 @@ try {
         assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      facility95: async ({ p, click, title }) => {
+        await title('LAB')
+        await click('3D facility')
+        await p.locator('[data-study="95"]').click()
+        await p.locator('[data-yard="95"] canvas').waitFor()
+        const time = p.getByLabel('Facility time')
+        await click('Jump to outage')
+        assert.equal(await time.inputValue(), '204')
+        await click('Next gap')
+        assert.ok(+(await time.inputValue()) > 204)
+        await time.fill('0')
+        await click('Play records')
+        await p.waitForFunction(
+          () => document.querySelector('[aria-label="Facility time"]').valueAsNumber > 0,
+        )
+        await click('Pause replay')
+        await click('PV array')
+        await click('Reset view')
+        await time.fill('120')
+        const dl = p.waitForEvent('download')
+        await click('PNG')
+        const png = await dl
+        assert.ok((await readFile(await png.path())).length > 6000)
+        await png.saveAs('test-results/facility95-view.png')
+        await p.locator('header select').selectOption('ko')
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await p.locator('main.plant').evaluate((n) => (n.scrollTop = 0))
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()

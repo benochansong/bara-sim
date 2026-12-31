@@ -1,8 +1,9 @@
+import { download } from '../../core/project/actions'
 import { flags } from '../../core/lab/cases/86'
 import { markers } from '../../core/lab/cases/94'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { useT } from '../../stores/editor'
-import { createYard } from './yard'
+import { createYard } from './facilityScene'
 import type { SceneFrame } from '../../core/lab/cases/91'
 import { fmt } from '../dynamics/common'
 export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: number }) {
@@ -69,6 +70,30 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
           {t('Reset view', '시점 초기화')}
         </button>
       </div>
+      {stage >= 95 && !failed && (
+        <div className="dy-row" style={{ marginTop: 8 }}>
+          {[
+            t('Water tank', '저수조'),
+            t('Heat store', '축열조'),
+            t('Battery bank', '배터리 뱅크'),
+            t('PV array', '태양광 어레이'),
+            t('Pumps', '펌프군'),
+          ].map((label, k) => (
+            <button key={k} onClick={() => rig.current?.focus(k)}>
+              {label}
+            </button>
+          ))}
+          <button
+            className="dy-action"
+            onClick={() => {
+              play(false)
+              if (rig.current) download('facility-' + x.end + 'min.png', rig.current.png())
+            }}
+          >
+            PNG
+          </button>
+        </div>
+      )}
       {failed ? (
         <small>
           {t(
@@ -164,6 +189,11 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
           <b style={{ color: bad ? '#ff947a' : '#79d9bc' }}>
             {bad ? t('Supply gap', '공급 부족') : t('Demand served', '수요 충족')}
           </b>
+        )}
+        {stage >= 95 && (
+          <span>
+            {t('Allocated', '배정 전력')} {fmt(x.served + x.hp + x.pump, 2)} / {fmt(x.requested, 2)} kW
+          </span>
         )}
         <small>{t('Schematic · drag to orbit', '개념 모형 · 드래그로 회전')}</small>
       </div>
