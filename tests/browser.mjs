@@ -673,6 +673,26 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics21: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Frequency response')
+        await p.getByText('Compliance', { exact: true }).waitFor()
+        await click('Base motion')
+        await p.getByText('Transmissibility', { exact: true }).waitFor()
+        const dl = p.waitForEvent('download')
+        await click('CSV')
+        await dl
+        await click('Point force')
+        await click('Use peak in time response')
+        await p.locator('.dy-mode').waitFor()
+        assert.equal(await p.getByLabel('Drive', { exact: true }).inputValue(), 'sine')
+        await click('Frequency response')
+        await p.locator('.dy-chart').first().waitFor()
+
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

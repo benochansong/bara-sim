@@ -3,7 +3,7 @@ import { useT } from '../../stores/editor'
 import type { Model } from '../../core/dynamics/model'
 import type { Response } from '../../core/dynamics/transient'
 export type Inputs = { c: Model; change: (p: Partial<Model>) => void }
-export type View = Inputs & { r: Response }
+export type View = Inputs & { r: Response; show: (index: number) => void }
 export const fmt = (v: number, d = 3) =>
   Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 10 ** -d)
     ? v.toExponential(2)

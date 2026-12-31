@@ -6,6 +6,16 @@ export const stage = z.object({
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    harmonic: z
+      .object({
+        start: z.number().min(0).max(1000).default(0),
+        end: z.number().min(0.01).max(1000).default(24),
+        points: z.union([z.literal(121), z.literal(481), z.literal(1921)]).default(481),
+        base: z.boolean().default(false),
+        amplitude: z.number().positive().max(1e6).default(100),
+        travel: z.number().positive().max(1000).default(1),
+      })
+      .prefault({}),
     stages: z
       .array(stage)
       .min(1)

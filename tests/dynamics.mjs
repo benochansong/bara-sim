@@ -59,6 +59,29 @@ try {
     'STEP 20 PASS',
     modes(example(2)).map((m) => m.hz),
   )
+  {
+    const { transfer, sweep } = await core('dynamics/harmonic')
+    const c = example(1),
+      m = modes(c),
+      f = m[0].hz
+    near(transfer(c, m, 0).gain, 1e-4, 1e-12)
+    near(transfer(c, m, f).gain, 1 / (2 * c.damping * 10000), 1e-12)
+    near(transfer(c, m, f).phase, -90)
+    const base = { ...c, harmonic: { ...c.harmonic, base: true } }
+    near(transfer(base, m, 0).gain, 1)
+    near(transfer(base, m, f).gain, Math.hypot(1, 2 * c.damping) / (2 * c.damping))
+    near(transfer(base, m, f * Math.SQRT2).gain, 1)
+    const a = example(2)
+    near(
+      transfer({ ...a, source: 0 }, modes(a), 4).gain,
+      transfer({ ...a, sensor: 0 }, modes(a), 4).gain,
+      1e-12,
+    )
+    assert.throws(() => sweep(single, m), /POLE/)
+    assert.throws(() => sweep({ ...c, harmonic: { ...c.harmonic, start: 30 } }, m), /RANGE/)
+
+    console.log('STEP 21 PASS')
+  }
 } finally {
   await server.close()
 }
