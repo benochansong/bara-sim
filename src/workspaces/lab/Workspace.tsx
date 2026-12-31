@@ -1,4 +1,5 @@
 import { Balance } from './Balance'
+import { Matrix } from './Matrix'
 import { Level } from './Level'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
@@ -193,6 +194,15 @@ export default function Workspace() {
                 ))}
               </div>
               {study.id >= 56 && study.id <= 59 && <Level rows={r.rows} />}
+              {study.id === 70 && (
+                <Matrix
+                  rows={r.rows}
+                  apply={(packKWh, holdPct) => {
+                    choose(1)
+                    change({ id: 68, values: { ...lab.values, packKWh, holdPct } })
+                  }}
+                />
+              )}
               {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}
               <div className="dy-box">

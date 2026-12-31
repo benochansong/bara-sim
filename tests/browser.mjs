@@ -1068,6 +1068,23 @@ try {
         assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      matrix70: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Resilience')
+        await p.locator('[data-study="70"]').click()
+        await p.locator('.matrix button').first().waitFor()
+        assert.equal(await p.locator('.matrix button').count(), 154)
+        await p.locator('.matrix button.pass').first().click()
+        await p.getByRole('heading', { name: 'Outage sweep' }).waitFor()
+        await click('Inspect worst window')
+        await p.getByRole('heading', { name: 'Priority loads' }).waitFor()
+        await title('Undo')
+        await title('Undo')
+        await p.locator('.matrix button').first().waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()
