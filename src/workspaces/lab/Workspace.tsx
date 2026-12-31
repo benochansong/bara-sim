@@ -2,6 +2,7 @@ import { Level } from './Level'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
 import { SlidersHorizontal } from 'lucide-react'
+import { Zap } from 'lucide-react'
 import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
@@ -20,8 +21,9 @@ const groups = [
   'Plant operations|설비 운전',
   'Pump bench|펌프 시험',
   'Level control|수위 제어',
+  'Site power|사업장 전력',
 ]
-const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal]
+const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal, Zap]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
     ko = useEditor((s) => s.ko),
@@ -31,7 +33,8 @@ export default function Workspace() {
   const study = catalog.find((s) => s.id === lab.id) ?? catalog[0],
     section = Math.floor((study.id - 31) / 5)
   const [axis, choose] = useState(1)
-  const grouped = study.id >= 46 && study.id <= 50
+  const site = study.id >= 61 && study.id !== 62
+  const grouped = (study.id >= 46 && study.id <= 50) || site
   const solve = (values: Values, sources?: Sources) => {
     try {
       return { result: run(study, values, sources) }
@@ -100,11 +103,17 @@ export default function Workspace() {
               <RotateCcw />
             </button>
           </div>
-          {study.id >= 51 && study.id <= 55 && <CurveFile />}
+          {((study.id >= 51 && study.id <= 55) || site) && <CurveFile />}
           {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
             : ([
-                [t('Operation', '운전'), study.fields.slice(25)],
+                ...(site
+                  ? [
+                      [t('Site settings', '사업장 설정'), study.fields.slice(35)] as const,
+                      [t('Water supply', '급수 설비'), study.fields.slice(31, 35)] as const,
+                    ]
+                  : []),
+                [t('Operation', '운전'), site ? study.fields.slice(25, 31) : study.fields.slice(25)],
                 [t('Thermal store', '축열조'), study.fields.slice(0, 9)],
                 [t('Heat pump & loads', '열펌프·부하'), study.fields.slice(9, 14)],
                 [t('Pipe & pump', '배관·펌프'), study.fields.slice(14, 25)],
