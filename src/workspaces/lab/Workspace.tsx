@@ -8,6 +8,7 @@ import type { Sources } from '../../core/lab/sources'
 import { useMemo, useState } from 'react'
 import {
   SlidersHorizontal,
+  Workflow,
   ChartNoAxesCombined,
   Zap,
   BatteryCharging,
@@ -42,6 +43,7 @@ const groups = [
   'Resilience|정전 대응',
   'Validation|운전 검증',
   'Time series|다일 해석',
+  'Coupled supply|공급 연동',
 ]
 const icons = [
   Fan,
@@ -54,6 +56,7 @@ const icons = [
   BatteryCharging,
   ClipboardCheck,
   ChartNoAxesCombined,
+  Workflow,
 ]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
