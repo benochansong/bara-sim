@@ -1,5 +1,6 @@
 import { check } from '../numerical/scalar'
 import { dynamics, type Model } from './model'
+import { recording } from './resample'
 import type { Signal } from './signals'
 import { transient, type Response } from './transient'
 
@@ -7,7 +8,7 @@ export function reference(c: Model): Signal {
   const { baseline, useCsv } = c.validation
   if (useCsv) {
     check(c.signal.record, 'RECORD')
-    return c.signal.record
+    return recording(c.signal)
   }
   check(baseline, 'REFERENCE')
   const result = transient(dynamics.parse(baseline))

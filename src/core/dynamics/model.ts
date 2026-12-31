@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { parameters } from './resample'
 export const instrument = z
   .object({
     file: z.string().max(255),
@@ -82,6 +83,7 @@ export const dynamics = z
         window: z.enum(['Rectangular', 'Hann', 'Hamming', 'Blackman']).default('Hann'),
         center: z.boolean().default(true),
         external: z.boolean().default(false),
+        processing: z.object({ rate: z.number(), cutoff: z.number() }).optional(),
         record: z
           .object({
             instrument: instrument.optional(),
@@ -91,6 +93,7 @@ export const dynamics = z
           })
           .optional(),
       })
+      .refine((s) => !s.processing || (!!s.record && parameters(s.record, s.processing).valid))
       .prefault({}),
     harmonic: z
       .object({

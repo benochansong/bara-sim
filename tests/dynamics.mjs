@@ -227,6 +227,40 @@ try {
     assert.throws(() => convert(table(raw.replace('102;-5;3', '102;-5;')), m))
     console.log('STEP 26 PASS')
   }
+  {
+    const { resample, recording } = await core('dynamics/resample')
+    const { reference } = await core('dynamics/validation')
+    const raw = {
+      start: 1.25,
+      rate: 1024,
+      samples: Array.from(
+        { length: 4097 },
+        (_, i) => 2 + Math.cos((i * Math.PI) / 16) + Math.sin((2 * Math.PI * 224 * i) / 1024),
+      ),
+    }
+    const band = { rate: 256, cutoff: 96 }
+    const out = resample(raw, band)
+    assert.equal(out.start, raw.start)
+    assert.equal(out.samples.length, 1025)
+    const err = Math.max(
+      ...out.samples.slice(30, -30).map((v, i) => Math.abs(v - 2 - Math.cos(((i + 30) * Math.PI) / 4))),
+    )
+    assert.ok(err < 0.001)
+    console.log('32 Hz + 224 Hz max interior error', err)
+    const odd = resample({ ...raw, samples: raw.samples.map(() => 3) }, { rate: 411.2, cutoff: 150 })
+    assert.ok(odd.samples.every((x) => Math.abs(x - 3) < 1e-12))
+    assert.ok((odd.samples.length - 1) / odd.rate <= 4)
+    const data = dynamics.parse({
+      signal: { record: raw, processing: band },
+      validation: { useCsv: true },
+    })
+    assert.deepEqual(recording(data.signal), out)
+    assert.deepEqual(reference(data), out)
+    assert.throws(() => resample(raw, { ...band, cutoff: 130 }))
+    assert.throws(() => resample(raw, { ...band, rate: 0 }))
+    assert.throws(() => dynamics.parse({ signal: { processing: band } }))
+    console.log('STEP 27 PASS')
+  }
 } finally {
   await server.close()
 }

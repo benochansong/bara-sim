@@ -32,6 +32,20 @@ export function htmlReport(title: string, c: Model, d: Comparison, s: Signal, t:
           ],
         ]
       : []),
+    ...(v.useCsv && c.signal.processing
+      ? [
+          [
+            t('Low pass', '저역통과'),
+            'Blackman FIR · ' +
+              c.signal.processing.cutoff +
+              ' Hz · ' +
+              c.signal.record?.rate +
+              ' → ' +
+              s.rate +
+              ' Hz',
+          ],
+        ]
+      : []),
     [t('Sensor', '센서'), 'm' + (c.sensor + 1)],
     [t('Rate · model / reference', '표본율 · 모델 / 기준'), c.rate + ' / ' + num(s.rate) + ' Hz'],
     [t('First reference time', '기준 첫 시각'), num(s.start) + ' s'],

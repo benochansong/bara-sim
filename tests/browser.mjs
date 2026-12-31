@@ -863,6 +863,41 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics27: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        const f = p.locator('.dy input[type=file]')
+        await f.setInputFiles({
+          name: 'alias.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(
+            't_s,a_m_s2\n' +
+              Array.from({ length: 2049 }, (_, i) => i / 1024 + ',' + Math.cos((i * Math.PI) / 8)).join(
+                '\n',
+              ),
+          ),
+        })
+        await click('Resample')
+        await p.getByLabel('Low pass · Hz').fill('300')
+        assert.ok(await p.getByText('Apply filter').isDisabled())
+        await p.getByLabel('Low pass · Hz').fill('180')
+        await click('Apply filter')
+        await click('Filtered CSV')
+        await click('Compare')
+        await p.getByText(/FIR · 180 Hz/).waitFor()
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        await click('Use raw data')
+        await p.getByText('Original samples', { exact: true }).waitFor()
+        await title('Undo')
+        await p.getByText('Filtered CSV', { exact: true }).waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

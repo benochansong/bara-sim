@@ -90,6 +90,19 @@ export function Validation({ c, r, change, show }: View) {
             </small>
           )}
         </div>
+        {record && v.useCsv && (
+          <div className="dy-note">
+            {c.signal.processing
+              ? 'FIR · ' + c.signal.processing.cutoff + ' Hz'
+              : t('Original samples', '원본 표본')}
+            {record.rate > c.rate && (!c.signal.processing || c.signal.processing.cutoff >= 0.5 * c.rate)
+              ? t(
+                  ' · Aliasing possible. Filter at the model rate in Signal analysis.',
+                  ' · 주파수 접힘 가능성이 있습니다. 신호 분석에서 모델 표본율로 필터링하세요.',
+                )
+              : ''}
+          </div>
+        )}
         {record ? (
           <>
             <div className="dy-split">

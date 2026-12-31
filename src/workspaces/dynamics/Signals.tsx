@@ -1,5 +1,7 @@
 import { useState, useMemo, useRef } from 'react'
 import { download } from '../../core/project/actions'
+import { Conditioning } from './Conditioning'
+import { recording } from '../../core/dynamics/resample'
 import { Instrument } from './Instrument'
 import { table, standard, convert, exportSI, type Table } from '../../core/dynamics/instrument'
 import { type Signal, analyze } from '../../core/dynamics/signals'
@@ -12,7 +14,7 @@ export function Signals({ c, r, change }: View) {
   const [psd, setPSD] = useState(false),
     [error, warn] = useState(false)
   const file = useRef<HTMLInputElement>(null)
-  const active = s.external && s.record
+  const active = useMemo(() => s.external && s.record && recording(s), [s])
   const rate = active ? active.rate : c.rate
   const data = useMemo(
     () => analyze(active || { start: 0, rate: c.rate, samples: r.a }, s),
@@ -23,7 +25,7 @@ export function Signals({ c, r, change }: View) {
   function apply(record: Signal) {
     stage(undefined)
     change({
-      signal: { ...s, record, external: true },
+      signal: { ...s, processing: undefined, record, external: true },
       validation: { ...c.validation, useCsv: true, lag: 0 },
     })
   }
@@ -70,7 +72,7 @@ export function Signals({ c, r, change }: View) {
             <button
               onClick={() =>
                 change({
-                  signal: { ...s, record: undefined, external: false },
+                  signal: { ...s, processing: undefined, record: undefined, external: false },
                   validation: { ...c.validation, useCsv: false, lag: 0 },
                 })
               }
@@ -139,6 +141,7 @@ export function Signals({ c, r, change }: View) {
           </div>
         </div>
       )}
+      {s.record && <Conditioning c={c} change={change} raw={s.record} />}
       <Cards
         items={[
           [
