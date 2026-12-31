@@ -1,0 +1,269 @@
+.dy {
+  container-type: inline-size;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 15px 19px;
+}
+.dy-layout {
+  display: grid;
+  grid-template-columns: 251px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.dy-view,
+.dy-box {
+  min-width: 0;
+}
+.dy-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.dy-title,
+.dy-row,
+.dy label,
+.dy-tabs,
+.dy-read {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dy-title {
+  margin-bottom: 15px;
+  color: #8ca6c0;
+}
+.dy-title h1 {
+  margin: 0 14px 0 0;
+  color: #e5f0ff;
+  font-size: 20px;
+}
+.dy-title svg.lucide {
+  color: #51c2ff;
+  width: 26px;
+  height: 26px;
+}
+.dy-box,
+.dy-cards > div {
+  border: 1px solid #283950;
+  background: #101c2d;
+  border-radius: 9px;
+  padding: 14px;
+}
+.dy-tabs {
+  border-bottom: 1px solid #25374e;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.dy h3 {
+  font-size: 14px;
+  margin: 0 0 9px;
+  color: #e3f2ff;
+}
+.dy h3:not(:first-child) {
+  border-top: 1px solid #26384c;
+  padding-top: 14px;
+  margin-top: 13px;
+}
+.dy .dy-row h3 {
+  margin: 0 auto 0 0;
+}
+.dy button {
+  font-size: 12px;
+  padding: 6px 8px;
+  border: 1px solid #2a4057;
+  background: #152539;
+  line-height: 1.45;
+  gap: 5px;
+}
+.dy button[aria-pressed='true'] {
+  color: #74d1ff;
+  background: #153654;
+  border-color: #2f6a96;
+}
+.dy label {
+  justify-content: space-between;
+  margin: 7px 0;
+  gap: 4px;
+  color: #bbcee4;
+}
+.dy label small {
+  color: #ffbc7a;
+}
+.dy input,
+.dy select {
+  margin: 0;
+  padding: 5px 6px;
+  width: 100%;
+  height: 29px;
+}
+.dy label input,
+.dy label select {
+  width: 96px;
+  color: #edf5ff;
+}
+.dy input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.dy-stage,
+.dy-split,
+.dy-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dy-stage label input {
+  width: 100%;
+}
+.dy-setup .dy-row {
+  gap: 4px;
+}
+.dy-setup button {
+  flex: auto;
+  padding-inline: 5px;
+}
+.dy-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dy-cards b {
+  display: block;
+  font-size: 19px;
+  font-weight: 550;
+  margin-top: 5px;
+  color: #ddedff;
+  overflow-wrap: anywhere;
+}
+.dy small,
+.dy-note {
+  color: #9db5cc;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.dy-note {
+  background: #0b1625;
+  padding: 10px;
+  border-radius: 6px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.dy-mode,
+.dy-chart svg {
+  width: 100%;
+  display: block;
+  background: #0a1423;
+  border-radius: 6px;
+}
+.dy-mode {
+  height: 213px;
+  margin-bottom: 5px;
+}
+.dy text {
+  font:
+    14px 'Segoe UI',
+    sans-serif;
+  fill: #bdd5ea;
+}
+.dy button.dy-eigen {
+  width: 100%;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.dy-eigen span,
+.dy-read b {
+  color: #53d9bb;
+}
+.dy-read {
+  gap: 15px;
+  margin: 12px 0 5px;
+  color: #bad4ec;
+}
+.dy-read strong {
+  color: #ffb75c;
+}
+.dy-chart svg {
+  max-height: 330px;
+  cursor: crosshair;
+}
+.dy-chart input {
+  width: 85%;
+  margin-left: 10.6%;
+  height: 18px;
+  accent-color: #55c6ff;
+}
+.dy .dy-action {
+  background: #124166;
+  border-color: #2e75a7;
+  color: #bfe9ff;
+}
+.dy table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+}
+.dy th,
+.dy td {
+  padding: 7px;
+  border-bottom: 1px solid #203752;
+}
+.dy th {
+  color: #a2c9e6;
+}
+.dy-scroll {
+  overflow: auto;
+  max-height: 335px;
+}
+.dy [role='alert'] {
+  color: #ffbc7a;
+}
+@container (max-width:1000px) {
+  .dy-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dy-layout {
+    grid-template-columns: 225px minmax(0, 1fr);
+  }
+  .dy-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:710px) {
+  .dy-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dy-view {
+    order: -1;
+  }
+  .dy-cards {
+    gap: 6px;
+  }
+  .dy-cards > div {
+    padding: 9px;
+  }
+  .dy-cards b {
+    font-size: 16px;
+  }
+  .dy-box {
+    padding: 10px;
+  }
+  .dy-chart text {
+    font-size: 18px;
+  }
+  .dy-title h1 {
+    font-size: 17px;
+  }
+  .dy-title {
+    gap: 5px;
+  }
+  .dy-tabs {
+    gap: 3px;
+  }
+  .dy-tabs button {
+    padding: 5px;
+  }
+  .dy-read {
+    gap: 7px;
+  }
+}

@@ -5,6 +5,7 @@ import {
   Wind,
   Thermometer,
   CircuitBoard,
+  AudioLines,
   Home,
   Box,
   Cog,
@@ -39,6 +40,7 @@ export const icons = {
   cfd: Wind,
   thermal: Thermometer,
   electrothermal: CircuitBoard,
+  dynamics: AudioLines,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -76,6 +78,7 @@ export const names = [
   '전산유체역학',
   '열전달',
   '전기·열 연성',
+  '진동 해석',
   '분석',
   '설정',
 ]
@@ -135,5 +138,6 @@ export const available: Page[] = [
   'cfd',
   'thermal',
   'electrothermal',
+  'dynamics',
   'analytics',
 ]

@@ -32,6 +32,7 @@ import {
 import { blank } from '../core/project/model'
 import { Home, Info, Recent } from '../components/Home'
 import '../styles/app.css'
+const Dynamics = lazy(() => import('../workspaces/dynamics/Workspace'))
 const Electrothermal = lazy(() => import('../workspaces/electrothermal/Workspace'))
 const Thermal = lazy(() => import('../workspaces/thermal/Workspace'))
 const CFD = lazy(() => import('../workspaces/cfd/Workspace'))
@@ -137,6 +138,7 @@ function App() {
         <button
           title={t('Pause', '일시정지')}
           disabled={
+            page === 'dynamics' ||
             page === 'electrothermal' ||
             page === 'thermal' ||
             page === 'cfd' ||
@@ -186,7 +188,9 @@ function App() {
         </nav>
         {studio ? (
           <Suspense fallback={<main>…</main>}>
-            {page === 'electrothermal' ? (
+            {page === 'dynamics' ? (
+              <Dynamics key={project.id} />
+            ) : page === 'electrothermal' ? (
               <Electrothermal key={project.id} />
             ) : page === 'thermal' ? (
               <Thermal key={project.id} />

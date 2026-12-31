@@ -649,6 +649,30 @@ try {
         await p.setViewportSize({ width: 1440, height: 940 })
         await p.locator('main.et').evaluate((n) => (n.scrollTop = 0))
       },
+      dynamics: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await p.getByText('4.756 Hz', { exact: true }).first().waitFor()
+        await click('Acceleration')
+        await click('Building')
+        await p.locator('.dy-eigen').nth(2).click()
+        await click('Single')
+        await p.getByText('5.033 Hz', { exact: true }).first().waitFor()
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('DYNAMICS')
+        await p.getByText('5.033 Hz', { exact: true }).first().waitFor()
+        await click('Machine')
+        await p.getByText('4.756 Hz', { exact: true }).first().waitFor()
+        const dl = p.waitForEvent('download')
+        await click('CSV')
+        await dl
+        await p.locator('header select').selectOption('ko')
+        await p.getByText('구조 진동 해석').waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')
