@@ -1,6 +1,8 @@
 import { useState, useMemo, useRef } from 'react'
 import { download } from '../../core/project/actions'
-import { readCSV, analyze } from '../../core/dynamics/signals'
+import { Instrument } from './Instrument'
+import { table, standard, convert, exportSI, type Table } from '../../core/dynamics/instrument'
+import { type Signal, analyze } from '../../core/dynamics/signals'
 import { get, useT } from '../../stores/editor'
 import { Cards, fmt, Plot, type View } from './common'
 export function Signals({ c, r, change }: View) {
@@ -16,19 +18,31 @@ export function Signals({ c, r, change }: View) {
     () => analyze(active || { start: 0, rate: c.rate, samples: r.a }, s),
     [active, c.rate, r, s],
   )
+  const [draft, stage] = useState<{ data: Table; file: string }>()
+  const request = useRef(0)
+  function apply(record: Signal) {
+    stage(undefined)
+    change({
+      signal: { ...s, record, external: true },
+      validation: { ...c.validation, useCsv: true, lag: 0 },
+    })
+  }
   async function load(f: File) {
+    const ticket = ++request.current
+    warn(false)
+    stage(undefined)
     try {
       if (f.size > 4000000) throw Error()
-      const record = readCSV(await f.text())
-      if (get().project.dynamics === c && get().page === 'dynamics')
-        change({
-          signal: { ...s, record, external: true },
-          validation: { ...c.validation, useCsv: true, lag: 0 },
-        })
+      const data = table(await f.text())
+      if (ticket !== request.current || get().project.dynamics !== c || get().page !== 'dynamics') return
+      if (data.columns.includes('t_s') && data.columns.includes('a_m_s2'))
+        apply(convert(data, standard(f.name)))
+      else stage({ data, file: f.name })
     } catch {
-      warn(true)
+      if (ticket === request.current) warn(true)
     }
   }
+  const source = s.record?.instrument
   return (
     <>
       <div className="dy-box">
@@ -87,7 +101,7 @@ export function Signals({ c, r, change }: View) {
           </label>
         </div>
         <small>
-          t_s, a_m_s2 ·{' '}
+          {t('t_s, a_m_s2 or mapped columns', 't_s, a_m_s2 또는 장비 열 지정')} ·{' '}
           {t(
             '16–16,385 uniform samples, ≤4 MB. FFT uses the first',
             '등간격 표본 16~16,385개, 최대 4 MB. FFT 사용 표본',
@@ -103,6 +117,28 @@ export function Signals({ c, r, change }: View) {
           </div>
         )}
       </div>
+      {draft && <Instrument {...draft} apply={apply} cancel={() => stage(undefined)} />}
+      {s.record && (
+        <div className="dy-box">
+          <div className="dy-row">
+            <h3>{t('Source record', '원본 표본')}</h3>
+            <button onClick={() => download('acceleration.csv', exportSI(s.record!))}>
+              {t('Export SI', 'SI 내보내기')}
+            </button>
+          </div>
+          <div className="dy-note">
+            {source && (
+              <>
+                {source.file} · {source.time} ({source.clock}) · {source.axis} ({source.unit}) · (x −{' '}
+                {source.zero}) × {source.scale}
+                <br />
+              </>
+            )}
+            t₀ {fmt(s.record.start, 6)} s · {fmt(s.record.rate, 5)} Hz · {s.record.samples.length}{' '}
+            {t('samples', '표본')}
+          </div>
+        </div>
+      )}
       <Cards
         items={[
           [

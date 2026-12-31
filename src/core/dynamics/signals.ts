@@ -1,41 +1,9 @@
 import { check } from '../numerical/scalar'
 import { Complex, transform } from '../numerical/signals'
-import { dynamics, type Model } from './model'
+import { type Model } from './model'
 type Settings = Model['signal']
 export type Signal = NonNullable<Settings['record']>
-export function readCSV(text: string): Signal {
-  check(text.length <= 4000000, 'LIMIT')
-  const [head, ...lines] = text.trim().split(/\r?\n/),
-    cols = head.split(',').map((s) => s.trim())
-  const t = cols.indexOf('t_s'),
-    a = cols.indexOf('a_m_s2')
-  check(
-    t >= 0 &&
-      a >= 0 &&
-      cols.length === new Set(cols).size &&
-      lines.length >= 16 &&
-      lines.length <= 16385,
-    'HEADER',
-  )
-  const times: number[] = [],
-    samples: number[] = []
-  for (const line of lines) {
-    const row = line.split(',').map((s) => s.trim())
-    check(
-      row.length === cols.length &&
-        [row[t], row[a]].every(
-          (v) => /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v) && Number.isFinite(Number(v)),
-        ),
-      'SAMPLE',
-    )
-    times.push(Number(row[t]))
-    samples.push(Number(row[a]))
-  }
-  const start = times[0],
-    dt = (times.at(-1)! - start) / (times.length - 1)
-  check(dt > 0 && times.every((v, i) => i === 0 || Math.abs(v - times[i - 1] - dt) <= dt * 1e-5), 'RATE')
-  return dynamics.parse({ signal: { record: { start, rate: 1 / dt, samples } } }).signal.record!
-}
+export { readCSV } from './instrument'
 export function analyze({ samples, rate }: Signal, config: Settings) {
   const n = 2 ** Math.floor(Math.log2(samples.length))
   const values = samples.slice(0, n)

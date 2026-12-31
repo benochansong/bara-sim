@@ -1,4 +1,19 @@
 import { z } from 'zod'
+export const instrument = z
+  .object({
+    file: z.string().max(255),
+    time: z.string().min(1).max(128),
+    axis: z.string().min(1).max(128),
+    clock: z.enum(['s', 'ms', 'µs']),
+    unit: z.enum(['m/s²', 'g', 'mg', 'mm/s²']),
+    zero: z.number().min(-1e8).max(1e8),
+    scale: z
+      .number()
+      .min(-1e6)
+      .max(1e6)
+      .refine((x) => x !== 0),
+  })
+  .refine((s) => s.time !== s.axis)
 export const stage = z.object({
   mass: z.number().min(0.01).max(1e7),
   stiffness: z.number().min(0.01).max(1e10),
@@ -69,6 +84,7 @@ export const dynamics = z
         external: z.boolean().default(false),
         record: z
           .object({
+            instrument: instrument.optional(),
             start: z.number().min(-1e8).max(1e8),
             rate: z.number().min(0.01).max(1e6),
             samples: z.array(z.number().min(-1e10).max(1e10)).min(16).max(16385),

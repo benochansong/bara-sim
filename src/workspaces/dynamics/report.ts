@@ -19,6 +19,19 @@ export function htmlReport(title: string, c: Model, d: Comparison, s: Signal, t:
       t('Reference', '기준 자료'),
       v.useCsv ? t('Imported CSV', '불러온 CSV') : t('Pinned simulation', '고정 계산값'),
     ],
+    ...(s.instrument
+      ? [
+          [
+            t('CSV conversion', 'CSV 변환'),
+            [
+              s.instrument.file,
+              s.instrument.time + ' (' + s.instrument.clock + ')',
+              s.instrument.axis + ' (' + s.instrument.unit + ')',
+              '(x − ' + s.instrument.zero + ') × ' + s.instrument.scale,
+            ].join(' · '),
+          ],
+        ]
+      : []),
     [t('Sensor', '센서'), 'm' + (c.sensor + 1)],
     [t('Rate · model / reference', '표본율 · 모델 / 기준'), c.rate + ' / ' + num(s.rate) + ' Hz'],
     [t('First reference time', '기준 첫 시각'), num(s.start) + ' s'],

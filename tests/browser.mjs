@@ -828,6 +828,41 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics26: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        const input = p.locator('.dy input[type=file]')
+        const file = {
+          name: 'axis.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(
+            ['Time;A;Y', ...Array.from({ length: 64 }, (_, i) => [i * 2, -5, i + 2].join(';'))].join(
+              '\n',
+            ),
+          ),
+        }
+        await input.setInputFiles(file)
+        await p.getByLabel('Time unit').selectOption('ms')
+        await p.getByLabel('Channel', { exact: true }).selectOption('Y')
+        await p.getByLabel('Input unit').selectOption('mg')
+        await p.getByLabel('Zero in source units').fill('2')
+        await p.getByLabel('Scale factor').fill('2')
+        assert.match(await p.getByTestId('preview').innerText(), /500 Hz.*1.23564/)
+        await click('Apply record')
+        await click('Export SI')
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('DYNAMICS')
+        await click('Signal analysis')
+        await p.getByText(/axis.csv/).waitFor()
+        await input.setInputFiles(file)
+        await click('Cancel import')
+        await p.getByText(/axis.csv/).waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

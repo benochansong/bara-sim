@@ -204,6 +204,29 @@ try {
 
     console.log('STEP 25 PASS')
   }
+  {
+    const { table, convert, exportSI, readCSV } = await core('dynamics/instrument')
+    const raw = [
+      'Time;"A;X";Y',
+      ...Array.from({ length: 64 }, (_, i) => [100 + i * 2, -5, i + 2].join(';')),
+    ].join('\r\n')
+    const m = { file: 'rig.csv', time: 'Time', axis: 'Y', clock: 'ms', unit: 'mg', scale: 2, zero: 2 }
+    const data = table(raw),
+      sig = convert(data, m)
+    near(sig.rate, 500)
+    near(sig.start, 0.1)
+    near(sig.samples[1], 0.0196133)
+    near(convert(data, { ...m, unit: 'g' }).samples[1], 19.6133)
+    near(convert(data, { ...m, unit: 'mm/s²' }).samples[1], 0.002)
+    assert.deepEqual(readCSV(exportSI(sig)).samples, sig.samples)
+    assert.deepEqual(dynamics.parse({ signal: { record: sig } }).signal.record.instrument, m)
+    assert.throws(() => table(raw.replace('"A;X"', 'Time')))
+    for (const bad of [{ clock: 'min' }, { unit: 'kg' }, { axis: 'Time' }, { scale: 0 }])
+      assert.throws(() => convert(data, { ...m, ...bad }))
+    assert.throws(() => convert(table(raw.replace('102;', '103;')), m))
+    assert.throws(() => convert(table(raw.replace('102;-5;3', '102;-5;')), m))
+    console.log('STEP 26 PASS')
+  }
 } finally {
   await server.close()
 }
