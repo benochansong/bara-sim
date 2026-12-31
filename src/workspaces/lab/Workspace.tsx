@@ -1,3 +1,4 @@
+import { Balance } from './Balance'
 import { Level } from './Level'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
@@ -9,6 +10,7 @@ import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Networ
 import { edit, useEditor, useT } from '../../stores/editor'
 import { download } from '../../core/project/actions'
 import { catalog } from '../../core/lab/catalog'
+import { sections } from './Balance'
 import { bi, run, csv, type Values } from '../../core/lab/model'
 import { Num, Plot, fmt } from '../dynamics/common'
 import '../dynamics/style.css'
@@ -106,18 +108,14 @@ export default function Workspace() {
           {((study.id >= 51 && study.id <= 55) || site) && <CurveFile />}
           {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
-            : ([
-                ...(site
-                  ? [
-                      [t('Site settings', '사업장 설정'), study.fields.slice(35)] as const,
-                      [t('Water supply', '급수 설비'), study.fields.slice(31, 35)] as const,
-                    ]
-                  : []),
-                [t('Operation', '운전'), site ? study.fields.slice(25, 31) : study.fields.slice(25)],
-                [t('Thermal store', '축열조'), study.fields.slice(0, 9)],
-                [t('Heat pump & loads', '열펌프·부하'), study.fields.slice(9, 14)],
-                [t('Pipe & pump', '배관·펌프'), study.fields.slice(14, 25)],
-              ] as const)
+            : site
+              ? sections(study.fields).map(([name, f]) => [label(name), f] as const)
+              : ([
+                  [t('Operation', '운전'), study.fields.slice(25)],
+                  [t('Thermal store', '축열조'), study.fields.slice(0, 9)],
+                  [t('Heat pump & loads', '열펌프·부하'), study.fields.slice(9, 14)],
+                  [t('Pipe & pump', '배관·펌프'), study.fields.slice(14, 25)],
+                ] as const)
           ).map(([heading, fields], i) => {
             const controls = fields.map(([key, title, unit, value, min, max]) => (
               <Num
@@ -193,6 +191,7 @@ export default function Workspace() {
                 ))}
               </div>
               {study.id >= 56 && study.id <= 59 && <Level rows={r.rows} />}
+              {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}
               <div className="dy-box">
                 <div className="dy-row">

@@ -12,6 +12,7 @@ export const lab = z.object({
 export type Field = [key: string, label: string, unit: string, value: number, min: number, max: number]
 export type Values = Record<string, number>
 export type Result = {
+  bus?: import('./cases/64').Bus[]
   transfer?: { id: number; values: Values; label: string }
   pair?: [number, number]
   review?: ReturnType<typeof import('./cases/49').ensemble>

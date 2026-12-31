@@ -1051,6 +1051,23 @@ try {
         await click('선택 PI 검토')
         await p.getByRole('heading', { name: '수위 센서 이상' }).waitFor()
       },
+      power65: async ({ p, click, title }) => {
+        await title('LAB')
+        await click('Site power')
+        await p.locator('[data-study="65"]').click()
+        assert.equal(await p.getByLabel('Night flow · %').count(), 1)
+        const bars = p.locator('.bus-time button')
+        assert.equal(await bars.count(), 24)
+        await bars.nth(19).click()
+        assert.equal(await bars.nth(19).getAttribute('aria-pressed'), 'true')
+        await p.getByLabel('Import target · kW').fill('0')
+        await p.getByLabel('Import target · kW').press('Enter')
+        await p.locator('header select').selectOption('ko')
+        await p.getByRole('heading', { name: '전력 수지' }).waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()
