@@ -139,6 +139,18 @@ export default function Workspace() {
         <div className="dy-view">
           <div className="dy-row">
             <h3 data-testid="lab-title">{label(study.name)}</h3>
+            {r?.transfer && (
+              <button
+                className="dy-action"
+                onClick={() => {
+                  const action = r.transfer!
+                  choose(1)
+                  change({ id: action.id, values: { ...lab.values, ...action.values } })
+                }}
+              >
+                {label(r.transfer.label)}
+              </button>
+            )}
             {study.id === 50 && <ReviewActions study={study} r={r} />}
             <button
               disabled={!pin && !r}

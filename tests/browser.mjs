@@ -1034,6 +1034,23 @@ try {
         await title('Undo')
         await p.getByText('Imported curve').waitFor()
       },
+      control60: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Level control')
+        await p.getByLabel('Inspect second').fill('590')
+        await p
+          .getByText(/590 s ·/)
+          .first()
+          .waitFor()
+        await p.locator('[data-study="60"]').click()
+        await click('Inspect selected PI')
+        await p.getByRole('heading', { name: 'Sensor fault' }).waitFor()
+        await title('Undo')
+        await p.getByRole('heading', { name: 'PI comparison' }).waitFor()
+        await p.locator('header select').selectOption('ko')
+        await click('선택 PI 검토')
+        await p.getByRole('heading', { name: '수위 센서 이상' }).waitFor()
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()
