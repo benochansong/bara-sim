@@ -87,16 +87,34 @@ export default function Workspace() {
               <RotateCcw />
             </button>
           </div>
-          {study.fields.map(([key, title, unit, value, min, max]) => (
-            <Num
-              key={key}
-              label={label(title) + (unit === '1' ? '' : ' · ' + unit)}
-              min={min}
-              max={max}
-              value={lab.values[key] ?? value}
-              onValue={(x) => change({ values: { ...lab.values, [key]: x } })}
-            />
-          ))}
+          {(study.id < 46
+            ? [[t('Inputs', '입력'), study.fields] as const]
+            : ([
+                [t('Operation', '운전'), study.fields.slice(25)],
+                [t('Thermal store', '축열조'), study.fields.slice(0, 9)],
+                [t('Heat pump & loads', '열펌프·부하'), study.fields.slice(9, 14)],
+                [t('Pipe & pump', '배관·펌프'), study.fields.slice(14, 25)],
+              ] as const)
+          ).map(([heading, fields], i) => {
+            const controls = fields.map(([key, title, unit, value, min, max]) => (
+              <Num
+                key={key}
+                label={label(title) + (unit === '1' ? '' : ' · ' + unit)}
+                min={min}
+                max={max}
+                value={lab.values[key] ?? value}
+                onValue={(x) => change({ values: { ...lab.values, [key]: x } })}
+              />
+            ))
+            return study.id < 46 ? (
+              controls
+            ) : (
+              <details key={study.id + '-' + i} open={i === 0}>
+                <summary>{heading}</summary>
+                {controls}
+              </details>
+            )
+          })}
           <div className="dy-note">
             {t(
               'Matching inputs carry across studies. Enter to apply.',

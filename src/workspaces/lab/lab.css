@@ -36,6 +36,10 @@
   font-size: 11px;
   color: #ffbc74;
 }
+.lab-input details {
+  padding: 10px 0;
+  border-bottom: 1px solid #23384e;
+}
 .plant summary {
   cursor: pointer;
   color: #90c8f1;
