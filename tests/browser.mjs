@@ -746,6 +746,26 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      dynamics24: async ({ p, title, click }) => {
+        await title('DYNAMICS')
+        await click('Design study')
+        await click('Explore grid')
+        await p.locator('.dy tbody tr').first().waitFor()
+        assert.equal(await p.locator('.dy tbody tr').count(), 25)
+        const dl = p.waitForEvent('download')
+        await click('CSV')
+        await dl
+        await p.locator('.dy tbody button:enabled').first().click()
+        await p.locator('.dy-mode').waitFor()
+        await title('Undo')
+        await p.getByText('4.756 Hz', { exact: true }).first().waitFor()
+        await click('Design study')
+        await click('Explore grid')
+        await p.locator('.dy tbody tr').first().waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

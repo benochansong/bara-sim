@@ -6,6 +6,17 @@ export const stage = z.object({
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    design: z
+      .object({
+        m0: z.number().min(0.1).max(5).default(0.8),
+        m1: z.number().min(0.1).max(5).default(1.2),
+        k0: z.number().min(0.1).max(5).default(0.7),
+        k1: z.number().min(0.1).max(5).default(1.3),
+        tolerance: z.number().min(0).max(50).default(5),
+        limit: z.number().min(0.001).max(1e8).default(100),
+        steps: z.union([z.literal(3), z.literal(5), z.literal(9)]).default(5),
+      })
+      .prefault({}),
     fatigue: z
       .object({
         area: z.number().min(0.001).max(1e7).default(10),

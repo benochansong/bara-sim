@@ -143,6 +143,29 @@ try {
 
     console.log('STEP 23 PASS')
   }
+  {
+    const { explore, dominates, candidate } = await core('dynamics/design')
+    const { sweep } = await core('dynamics/harmonic')
+    const c = example(2)
+    const results = explore(c)
+    assert.equal(results.length, 25)
+    const mid = results[12]
+    near(mid.nominal, sweep(c, modes(c)).best.x * 1000, 1e-10)
+    assert.deepEqual(candidate(c, mid).stages, c.stages)
+    assert.ok(results.every((p) => p.peak >= p.nominal))
+    assert.ok(results.some((p) => p.front))
+    for (const p of results.filter((a) => a.front))
+      assert.ok(!results.some((q) => q.ok && dominates(q, p)))
+    assert.ok(dominates({ mass: 1, peak: 1 }, { mass: 2, peak: 1 }))
+    assert.ok(!dominates({ mass: 1, peak: 2 }, { mass: 2, peak: 1 }))
+    assert.equal(
+      explore({ ...c, design: { ...c.design, limit: 0.001, steps: 3 } }).filter((p) => p.ok).length,
+      0,
+    )
+    assert.throws(() => explore({ ...c, design: { ...c.design, m1: 0.1 } }))
+
+    console.log('STEP 24 PASS')
+  }
 } finally {
   await server.close()
 }
