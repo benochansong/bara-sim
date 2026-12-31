@@ -18,7 +18,7 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
     x = frames[i]
   useEffect(() => {
     try {
-      rig.current = createYard(node.current!)
+      rig.current = createYard(node.current!, stage)
     } catch {
       fail(true)
     }
@@ -26,7 +26,7 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
       rig.current?.dispose()
       rig.current = null
     }
-  }, [])
+  }, [stage])
   useEffect(() => rig.current?.update(x), [x])
   return (
     <div className="dy-box" data-yard={stage}>
@@ -74,6 +74,11 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
           {t('Heat', '축열')} {fmt(x.heatPct, 1)}%
         </strong>
         <b>SOC {fmt(x.soc, 1)}%</b>
+        {stage >= 92 && (
+          <span>
+            {t('Pump', '급수')} {fmt(x.pump, 2)} kW · {t('HP', '열펌프')} {fmt(x.hp, 2)} kW
+          </span>
+        )}
         <small>{t('Schematic · drag to orbit', '개념 모형 · 드래그로 회전')}</small>
       </div>
     </div>

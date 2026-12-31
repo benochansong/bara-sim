@@ -2,7 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { SceneFrame } from '../../core/lab/cases/91'
 
-export function createYard(canvas: HTMLCanvasElement) {
+export function createYard(canvas: HTMLCanvasElement, stage: number) {
   const gl = new T.WebGLRenderer({ canvas, antialias: true })
   gl.setPixelRatio(Math.min(2, window.devicePixelRatio))
   const scene = new T.Scene(),
@@ -99,6 +99,61 @@ export function createYard(canvas: HTMLCanvasElement) {
   }
   box(2.5, 2.58, -1.58, 4.54, 0.13, 1.92, dark)
   box(2.5, 2.46, -0.7, 4.36, 0.05, 0.05, gold)
+  if (stage >= 92) {
+    const blue = metal(0x087aa2),
+      lime = metal(0x56e4bc),
+      orange = metal(0xe06624)
+    for (const [x, water] of [
+      [-4.15, true],
+      [-1.48, false],
+    ] as const) {
+      const pipe = metal(water ? 0x1f9bea : 0xff7824)
+      box(x, 0.12, 2, 2.04, 0.23, 2.32, dark)
+      box(x, 0.26, 2, 1.9, 0.06, 2.2, steel)
+      const lamp = box(x, 0.18, 3.17, 1.2, 0.08, 0.06, lime)
+      for (const dx of [-0.46, 0.46]) {
+        const a = x + dx
+        cylinder(a, 0.58, 0.56, 0.104, 1.68, pipe).rotation.x = Math.PI / 2
+        for (const z of [0.19, 0.92]) cylinder(a, 0.58, z, 0.15, 0.085, steel).rotation.x = Math.PI / 2
+      }
+      if (water) {
+        cylinder(x - 0.4, 0.85, 1.97, 0.46, 1.18, blue).rotation.x = Math.PI / 2
+        for (let j = 0; j < 12; j++) {
+          const theta = (j * Math.PI) / 6
+          box(
+            x - 0.4 + Math.cos(theta) * 0.465,
+            0.85 + Math.sin(theta) * 0.465,
+            1.98,
+            0.064,
+            0.055,
+            0.96,
+            blue,
+          )
+        }
+        cylinder(x - 0.4, 0.85, 2.6, 0.42, 0.095, dark).rotation.x = Math.PI / 2
+        cylinder(x - 0.4, 0.85, 2.68, 0.24, 0.08, steel).rotation.x = Math.PI / 2
+        cylinder(x + 0.44, 0.76, 1.97, 0.32, 0.97, blue)
+        for (const y of [0.41, 0.8, 1.16]) cylinder(x + 0.44, y, 1.97, 0.37, 0.08, steel)
+        box(x, 0.72, 1.98, 0.58, 0.22, 0.24, blue)
+      } else {
+        box(x, 0.89, 2, 1.67, 1.18, 1.72, steel)
+        box(x, 0.86, 2.88, 1.56, 0.83, 0.08, base)
+        for (let i = 0; i < 8; i++) box(x, 0.56 + i * 0.085, 2.94, 1.41, 0.035, 0.06, orange)
+        cylinder(x, 1.53, 2, 0.68, 0.1, dark)
+        for (let j = 0; j < 6; j++) {
+          const a = (j * Math.PI) / 3
+          box(x + 0.33 * Math.cos(a), 1.6, 2 + 0.33 * Math.sin(a), 0.47, 0.05, 0.155, steel).rotation.y =
+            -a + 0.3
+        }
+        cylinder(x, 1.64, 2, 0.14, 0.055, base)
+      }
+      updates.push((h) => {
+        const on = (water ? h.pump : h.hp) > 1e-8
+        lamp.material = on ? lime : dark
+        pipe.emissive.setHex(on ? (water ? 0x006399 : 0x883300) : 0)
+      })
+    }
+  }
   function draw() {
     gl.render(scene, camera)
   }
