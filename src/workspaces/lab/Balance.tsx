@@ -15,6 +15,7 @@ export function sections(fields: Field[]) {
     saleCap: 'Export|판매',
     packKWh: 'Battery|배터리',
     targetKW: 'Dispatch|전력 제어',
+    maxSize: 'Sizing|용량 검토',
     blackoutAt: 'Outage|정전 조건',
   }
   const parts: [string, Field[]][] = []
