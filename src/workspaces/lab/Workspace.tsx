@@ -6,9 +6,10 @@ import { Intervals } from './Intervals'
 import { MeterFile } from './MeterFile'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, lazy, Suspense } from 'react'
 import {
   SlidersHorizontal,
+  Boxes,
   GitCompare,
   Workflow,
   ChartNoAxesCombined,
@@ -34,6 +35,7 @@ import { Num, Plot, fmt } from '../dynamics/common'
 import '../dynamics/style.css'
 import { Audit, Review, ReviewActions } from './Review'
 import './lab.css'
+const Yard = lazy(() => import('./Yard'))
 const groups = [
   'Rotating machinery|회전기계',
   'Hydraulics|배관 수리',
@@ -47,6 +49,7 @@ const groups = [
   'Time series|다일 해석',
   'Coupled supply|공급 연동',
   'Scenario planning|운전안 비교',
+  '3D facility|3D 설비',
 ]
 const icons = [
   Fan,
@@ -61,6 +64,7 @@ const icons = [
   ChartNoAxesCombined,
   Workflow,
   GitCompare,
+  Boxes,
 ]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
@@ -259,6 +263,11 @@ export default function Workspace() {
                     change({ id: 85, values: { ...lab.values, leadMin, waterFirst } })
                   }}
                 />
+              )}
+              {r.scene && (
+                <Suspense fallback={<small>{t('Loading 3D', '3D 로딩')}</small>}>
+                  <Yard key={study.id} frames={r.scene} stage={study.id} />
+                </Suspense>
               )}
               {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}

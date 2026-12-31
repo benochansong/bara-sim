@@ -1,0 +1,152 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import type { SceneFrame } from '../../core/lab/cases/91'
+
+export function createYard(canvas: HTMLCanvasElement) {
+  const gl = new T.WebGLRenderer({ canvas, antialias: true })
+  gl.setPixelRatio(Math.min(2, window.devicePixelRatio))
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-8, 8, 5, -5, 0.1, 150)
+  const controls = new OrbitControls(camera, canvas)
+  controls.minZoom = 0.55
+  controls.maxZoom = 4
+  controls.maxPolarAngle = 1.53
+  scene.background = new T.Color(0x081323)
+  const grid = new T.GridHelper(80, 80, 0x2a4760, 0x13273b)
+  grid.position.y = -0.34
+  scene.add(grid, new T.HemisphereLight(0xeaf9ff, 0x819ab7, 1.8))
+  for (const [x, y, z, tint, power] of [
+    [-4, 11, 7, 0xfff4e0, 2.1],
+    [3, 5, -8, 0x79ccff, 2.7],
+    [8, 4, 4, 0xb5d8ff, 1],
+  ]) {
+    const light = new T.DirectionalLight(tint, power)
+    light.position.set(x, y, z)
+    scene.add(light)
+  }
+  const metal = (color: number, m = 0.23) =>
+    new T.MeshStandardMaterial({ color, metalness: m, roughness: 0.38 })
+  const steel = metal(0xb5c7d9, 0.5),
+    dark = metal(0x1c3146),
+    base = metal(0x273d54),
+    aqua = metal(0x14b8bc),
+    gold = metal(0xffab49)
+  function make(geo: T.BufferGeometry, mat: T.Material, x: number, y: number, z: number) {
+    const o = new T.Mesh(geo, mat)
+    o.position.set(x, y, z)
+    scene.add(o)
+    return o
+  }
+  const box = (x: number, y: number, z: number, w: number, h: number, d: number, mat: T.Material) =>
+    make(new T.BoxGeometry(w, h, d), mat, x, y, z)
+  const cylinder = (x: number, y: number, z: number, r: number, h: number, mat: T.Material) =>
+    make(new T.CylinderGeometry(r, r, h, 48), mat, x, y, z)
+  const updates: ((x: SceneFrame) => void)[] = []
+  box(0, -0.16, 0, 12, 0.3, 7.9, base)
+  box(0, -0.22, 0, 12.05, 0.035, 7.95, aqua)
+  for (let i = -5; i <= 5; i++) box(i, 0, 0, 0.018, 0.01, 7.85, dark)
+  for (let i = -3; i <= 3; i++) box(0, 0, i, 11.96, 0.01, 0.018, dark)
+  for (const x of [-5.76, 5.76]) box(x, 0.015, 0, 0.05, 0.02, 7.55, steel)
+  for (const z of [-3.75, 3.75]) box(0, 0.015, z, 11.54, 0.02, 0.05, steel)
+  function vessel(x: number, isWater: boolean) {
+    const z = -1.15,
+      r = 1.06,
+      h = 3.1,
+      liquid = metal(isWater ? 0x1b99ec : 0xf08236, 0.05)
+    cylinder(x, 0.12, z, r + 0.13, 0.22, dark)
+    cylinder(x, 0.27, z, r + 0.03, 0.15, steel)
+    const core = cylinder(x, 0.34, z, r - 0.035, h, liquid)
+    const glass = new T.MeshStandardMaterial({
+      color: 0x85c6e3,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+    })
+    cylinder(x, 1.89, z, r, h, glass)
+    for (let i = 0; i <= 4; i++) {
+      const ring = make(new T.TorusGeometry(r, 0.031, 8, 56), steel, x, 0.34 + (i * h) / 4, z)
+      ring.rotation.x = Math.PI / 2
+    }
+    for (const dx of [-1, 1]) box(x + r * dx, 1.89, z, 0.065, h, 0.085, steel)
+    cylinder(x, 3.5, z, r + 0.02, 0.15, steel)
+    cylinder(x, 3.61, z, 0.4, 0.1, dark)
+    cylinder(x, 3.69, z, 0.32, 0.08, steel)
+    box(x, 1.86, z + r, 0.1, 3, 0.06, dark)
+    for (let i = 0; i < 11; i++)
+      box(x, 0.4 + i * 0.29, z + r + 0.04, i % 5 === 0 ? 0.27 : 0.13, 0.026, 0.028, steel)
+    updates.push((f) => {
+      const level = Math.min(1, Math.max(0, (isWater ? f.waterPct : f.heatPct) / 100))
+      core.scale.y = Math.max(0.00001, level)
+      core.position.y = 0.34 + (h * level) / 2
+    })
+  }
+  vessel(-4.15, true)
+  vessel(-1.48, false)
+  box(2.5, 0.14, -1.58, 4.75, 0.26, 2.15, dark)
+  for (let i = 0; i < 4; i++) {
+    const x = 0.86 + i * 1.1
+    box(x, 1.39, -1.58, 1.05, 2.3, 1.72, steel)
+    box(x, 1.35, -0.705, 0.88, 2.02, 0.055, base)
+    for (let j = 0; j < 7; j++) box(x, 1.74 + 0.065 * j, -0.66, 0.7, 0.032, 0.06, dark)
+    box(x, 1.45, -0.65, 0.44, 0.24, 0.05, dark)
+    box(x, 1.45, -0.615, 0.32, 0.105, 0.03, aqua)
+    box(x, 0.87, -0.65, 0.35, 0.79, 0.04, dark)
+    const bar = box(x, 0.5, -0.62, 0.24, 0.7, 0.04, metal(0x35dbac))
+    updates.push((f) => {
+      bar.position.y = 0.51 + (0.35 * f.soc) / 100
+      bar.scale.y = f.soc / 100
+    })
+  }
+  box(2.5, 2.58, -1.58, 4.54, 0.13, 1.92, dark)
+  box(2.5, 2.46, -0.7, 4.36, 0.05, 0.05, gold)
+  function draw() {
+    gl.render(scene, camera)
+  }
+  function home() {
+    camera.position.set(6, 10, 16)
+    camera.zoom = 1
+    controls.target.set(0, 1, 0)
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
+  function size() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    if (!w || !h) return
+    gl.setSize(w, h, false)
+    const aspect = w / h,
+      half = Math.max(4.85, 7.5 / aspect)
+    camera.top = half
+    camera.bottom = -half
+    camera.left = -aspect * half
+    camera.right = aspect * half
+    camera.updateProjectionMatrix()
+    draw()
+  }
+  const observer = new ResizeObserver(size)
+  observer.observe(canvas)
+  controls.addEventListener('change', draw)
+  home()
+  size()
+  return {
+    home,
+    update(f: SceneFrame) {
+      updates.forEach((fn) => fn(f))
+      draw()
+    },
+    dispose() {
+      observer.disconnect()
+      controls.dispose()
+      const mats = new Set<T.Material>()
+      scene.traverse((o) => {
+        if (o instanceof T.Mesh || o instanceof T.LineSegments) {
+          o.geometry.dispose()
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m)
+        }
+      })
+      mats.forEach((m) => m.dispose())
+      gl.dispose()
+    },
+  }
+}

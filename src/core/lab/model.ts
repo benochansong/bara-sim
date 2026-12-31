@@ -18,6 +18,7 @@ export type Audit = {
   source: string
 }
 export type Result = {
+  scene?: import('./cases/91').SceneFrame[]
   summary?: { columns: [string, string][]; rows: number[][] }
   audit?: Audit
   bus?: import('./cases/64').Bus[]
