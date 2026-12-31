@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect } from 'react'
+import { flags } from '../../core/lab/cases/86'
+import { markers } from '../../core/lab/cases/94'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import { useT } from '../../stores/editor'
 import { createYard } from './yard'
 import type { SceneFrame } from '../../core/lab/cases/91'
@@ -13,9 +15,36 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
       frames.findIndex((f) => f.offline),
     ),
   )
+  const [playing, play] = useState(false)
+  const [rate, speed] = useState(4)
+  const starts = useMemo(() => markers(frames).starts, [frames])
+  const outage = frames.findIndex((h) => h.offline)
+  function seek(n: number) {
+    play(false)
+    set(Math.min(frames.length - 1, Math.max(0, n)))
+  }
+  useEffect(() => {
+    play(false)
+  }, [frames])
+  useEffect(() => {
+    if (!playing) return
+    const stop = () => {
+      if (document.hidden) play(false)
+    }
+    document.addEventListener('visibilitychange', stop)
+    const id = setInterval(() => set((old) => Math.min(frames.length - 1, old + 1)), 1000 / rate)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', stop)
+    }
+  }, [playing, rate, frames])
+  useEffect(() => {
+    if (index >= frames.length - 1) play(false)
+  }, [index, frames])
   const [failed, fail] = useState(false)
   const i = Math.min(index, frames.length - 1),
     x = frames[i]
+  const bad = flags(x).some(Boolean)
   useEffect(() => {
     try {
       rig.current = createYard(node.current!, stage)
@@ -32,7 +61,9 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
     <div className="dy-box" data-yard={stage}>
       <div className="dy-row">
         <h3>
-          {t('Facility replay', '설비 재생')} · {x.end} min
+          {t('Facility replay', '설비 재생')} · {t('Day', '일차')} {1 + Math.floor((x.end - 1) / 1440)} ·{' '}
+          {String(Math.floor((((x.end - 1) % 1440) + 1) / 60)).padStart(2, '0')}:
+          {String(x.end % 60).padStart(2, '0')}
         </h3>
         <button onClick={() => rig.current?.home()} disabled={failed}>
           {t('Reset view', '시점 초기화')}
@@ -64,8 +95,53 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
         min={0}
         max={frames.length - 1}
         value={i}
-        onChange={(e) => set(+e.target.value)}
+        onChange={(e) => seek(+e.target.value)}
       />
+      {stage >= 94 && (
+        <div className="dy-row">
+          <button
+            className="dy-action"
+            onClick={() => {
+              if (i === frames.length - 1) set(0)
+              play(!playing)
+            }}
+          >
+            {playing ? t('Pause replay', '재생 일시정지') : t('Play records', '기록 재생')}
+          </button>
+          <button
+            aria-label={t('Previous step', '이전 구간')}
+            disabled={i === 0}
+            onClick={() => seek(i - 1)}
+          >
+            −5 min
+          </button>
+          <button
+            aria-label={t('Next step', '다음 구간')}
+            disabled={i === frames.length - 1}
+            onClick={() => seek(i + 1)}
+          >
+            +5 min
+          </button>
+          <button disabled={outage < 0} onClick={() => seek(outage)}>
+            {t('Jump to outage', '정전 이동')}
+          </button>
+          <button disabled={!starts.length} onClick={() => seek(starts.find((k) => k > i) ?? starts[0])}>
+            {t('Next gap', '다음 부족')}
+          </button>
+          <select
+            style={{ width: 110 }}
+            value={rate}
+            onChange={(e) => speed(+e.target.value)}
+            aria-label={t('Replay rate', '재생 속도')}
+          >
+            {[1, 4, 12].map((n) => (
+              <option key={n} value={n}>
+                {n * 5} min/s
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="dy-read">
         <span style={{ color: '#65bdfb' }}>
           {t('Water', '저수')} {fmt(x.waterPct, 1)}%
@@ -83,6 +159,11 @@ export default function Yard({ frames, stage }: { frames: SceneFrame[]; stage: n
           <span>
             PV {fmt(x.pv, 1)} kW · {x.offline ? t('Isolated', '계통 분리') : t('On grid', '계통 연결')}
           </span>
+        )}
+        {stage >= 94 && (
+          <b style={{ color: bad ? '#ff947a' : '#79d9bc' }}>
+            {bad ? t('Supply gap', '공급 부족') : t('Demand served', '수요 충족')}
+          </b>
         )}
         <small>{t('Schematic · drag to orbit', '개념 모형 · 드래그로 회전')}</small>
       </div>

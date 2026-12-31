@@ -1,3 +1,4 @@
+import { flags } from '../../core/lab/cases/86'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { SceneFrame } from '../../core/lab/cases/91'
@@ -183,6 +184,16 @@ export function createYard(canvas: HTMLCanvasElement, stage: number) {
       panel.emissive.setRGB(0.006, 0.08, 0.27).multiplyScalar(Math.min(1.4, f.pv / 40))
       light.color.setHex(f.offline ? 0xff802f : 0x35d4ac)
       light.emissive.setHex(f.offline ? 0xb23801 : 0x047451)
+    })
+  }
+  if (stage >= 94) {
+    const alert = metal(0xff5338)
+    cylinder(-0.1, 0.5, 3.37, 0.1, 1, dark)
+    cylinder(-0.1, 1.16, 3.37, 0.15, 0.32, alert)
+    updates.push((h) => {
+      const bad = flags(h).some(Boolean)
+      alert.emissive.setHex(bad ? 0xd52c10 : 0)
+      alert.color.setHex(bad ? 0xff5338 : 0x578392)
     })
   }
   function draw() {
