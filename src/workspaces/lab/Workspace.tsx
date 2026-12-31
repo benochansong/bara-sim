@@ -1,11 +1,13 @@
 import { Balance } from './Balance'
 import { Matrix } from './Matrix'
 import { Level } from './Level'
+import { MeterFile } from './MeterFile'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
 import { SlidersHorizontal } from 'lucide-react'
 import { Zap } from 'lucide-react'
 import { BatteryCharging } from 'lucide-react'
+import { ClipboardCheck } from 'lucide-react'
 import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
@@ -27,8 +29,19 @@ const groups = [
   'Level control|수위 제어',
   'Site power|사업장 전력',
   'Resilience|정전 대응',
+  'Validation|운전 검증',
 ]
-const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal, Zap, BatteryCharging]
+const icons = [
+  Fan,
+  Waves,
+  Thermometer,
+  Network,
+  Gauge,
+  SlidersHorizontal,
+  Zap,
+  BatteryCharging,
+  ClipboardCheck,
+]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
     ko = useEditor((s) => s.ko),
@@ -108,6 +121,7 @@ export default function Workspace() {
               <RotateCcw />
             </button>
           </div>
+          {study.id >= 71 && <MeterFile />}
           {((study.id >= 51 && study.id <= 55) || site) && <CurveFile />}
           {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
