@@ -235,6 +235,15 @@ export default function Workspace() {
                   }}
                 />
               )}
+              {r.summary && (
+                <div className="dy-box" data-testid="summary">
+                  <Table
+                    key={study.id}
+                    rows={r.summary.rows}
+                    labels={r.summary.columns.map(([k, u]) => label(k) + (u === '1' ? '' : ' · ' + u))}
+                  />
+                </div>
+              )}
               {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}

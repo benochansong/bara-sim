@@ -1156,6 +1156,32 @@ try {
         await p.setViewportSize({ width: 1440, height: 940 })
         await p.locator('main.plant').evaluate((n) => (n.scrollTop = 0))
       },
+      daily80: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Time series')
+        const dl = p.waitForEvent('download')
+        await click('Series CSV')
+        const raw = await readFile(await (await dl).path(), 'utf8')
+        const send = (v) =>
+          p
+            .getByTestId('intervals')
+            .setInputFiles({ name: 'week.csv', mimeType: 'text/csv', buffer: Buffer.from(v) })
+        await send('bad')
+        await p.locator('.plant [role=alert]').waitFor()
+        await send(raw.split('\n').slice(0, 289).join('\n'))
+        await p.getByText('Imported series · 1 d').waitFor()
+        await p.locator('[data-study="80"]').click()
+        assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 1)
+        await click('Restore demo')
+        await title('Undo')
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('LAB')
+        await p.getByText('Imported series · 1 d').waitFor()
+        await click('Restore demo')
+        assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 3)
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()

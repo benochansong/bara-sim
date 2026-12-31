@@ -18,6 +18,7 @@ export type Audit = {
   source: string
 }
 export type Result = {
+  summary?: { columns: [string, string][]; rows: number[][] }
   audit?: Audit
   bus?: import('./cases/64').Bus[]
   transfer?: { id: number; values: Values; label: string }
