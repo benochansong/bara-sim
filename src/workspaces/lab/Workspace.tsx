@@ -4,6 +4,7 @@ import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
 import { SlidersHorizontal } from 'lucide-react'
 import { Zap } from 'lucide-react'
+import { BatteryCharging } from 'lucide-react'
 import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
@@ -24,8 +25,9 @@ const groups = [
   'Pump bench|펌프 시험',
   'Level control|수위 제어',
   'Site power|사업장 전력',
+  'Resilience|정전 대응',
 ]
-const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal, Zap]
+const icons = [Fan, Waves, Thermometer, Network, Gauge, SlidersHorizontal, Zap, BatteryCharging]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
     ko = useEditor((s) => s.ko),
