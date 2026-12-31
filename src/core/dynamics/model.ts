@@ -6,6 +6,19 @@ export const stage = z.object({
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    fatigue: z
+      .object({
+        area: z.number().min(0.001).max(1e7).default(10),
+        preload: z.number().min(-1e4).max(1e4).default(0),
+        kt: z.number().min(1).max(20).default(1),
+        reference: z.number().min(0.01).max(1e4).default(120),
+        cycles: z.number().min(1).max(1e12).default(1e6),
+        slope: z.number().min(1).max(20).default(4),
+        blocks: z.number().min(1).max(1e12).default(10000),
+        ultimate: z.number().min(1).max(1e5).default(450),
+        goodman: z.boolean().default(true),
+      })
+      .prefault({}),
     signal: z
       .object({
         window: z.enum(['Rectangular', 'Hann', 'Hamming', 'Blackman']).default('Hann'),

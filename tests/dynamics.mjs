@@ -113,6 +113,36 @@ try {
 
     console.log('STEP 22 PASS')
   }
+  {
+    const { rainflow, damage } = await core('dynamics/fatigue')
+    const bins = rainflow([-2, 1, -3, 5, -1, 3, -4, 4, -2, 6])
+    assert.deepEqual(
+      bins.map((b) => [b.count, b.range, b.mean]),
+      [
+        [0.5, 3, -0.5],
+        [0.5, 4, -1],
+        [1, 4, 1],
+        [0.5, 8, 1],
+        [1, 6, 1],
+        [0.5, 9, 0.5],
+        [0.5, 10, 1],
+      ],
+    )
+    assert.deepEqual(rainflow([1, 1, 1]), [])
+    assert.equal(rainflow([0, 1, 1, 3, 4])[0].count, 0.5)
+    const opts = { ...single.fatigue, area: 1, blocks: 1, reference: 100, ultimate: 400 }
+    const base = damage([-100, 100, -100], opts)
+    near(base.total, 1e-6, 1e-12)
+    near(
+      damage([-100, 100, -100], { ...opts, preload: 100, blocks: 10 }).total,
+      1e-5 * (4 / 3) ** 4,
+      1e-12,
+    )
+    near(damage([-100, 100, -100], { ...opts, preload: -20 }).total, 1e-6, 1e-12)
+    assert.throws(() => damage([0, 400, 0], opts), /LIMIT/)
+
+    console.log('STEP 23 PASS')
+  }
 } finally {
   await server.close()
 }

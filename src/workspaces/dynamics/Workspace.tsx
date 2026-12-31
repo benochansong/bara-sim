@@ -9,7 +9,8 @@ import './style.css'
 
 import { Harmonic } from './Harmonic'
 import { Signals } from './Signals'
-const views = [Transient, Harmonic, Signals]
+import { Fatigue } from './Fatigue'
+const views = [Transient, Harmonic, Signals, Fatigue]
 type State = { c: Model; trace?: Response; issue?: string }
 export default function Workspace() {
   const t = useT(),
@@ -22,6 +23,7 @@ export default function Workspace() {
     t('Time response', '시간 응답'),
     t('Frequency response', '주파수 응답'),
     t('Signal analysis', '신호 분석'),
+    t('Fatigue', '피로'),
   ]
   const Active = views[tab]
   useEffect(() => {
