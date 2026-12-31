@@ -14,7 +14,7 @@ import {
   Info as Details,
 } from 'lucide-react'
 import { modules, available, label, status, colors, titles, descriptions, icons } from '../i18n'
-import { useEditor, useT, set, go, openProject } from '../stores/editor'
+import { get, edit, useEditor, useT, set, go, openProject } from '../stores/editor'
 export function Recent({ all = false }) {
   const { recent, ko } = useEditor(),
     t = useT()
@@ -57,6 +57,17 @@ export function Home() {
           <button onClick={() => set({ modal: 'open' })}>
             <FolderOpen />
             {t('Open Project', '프로젝트 열기')}
+          </button>
+          <button
+            onClick={() => {
+              const { lab } = get().project
+              if (lab.id !== 100) edit({ lab: { ...lab, id: 100 } })
+              go('lab')
+            }}
+          >
+            <Activity />
+            {t('Facility report', '통합 설비 보고서')}
+            <ArrowRight />
           </button>
         </div>
       </div>

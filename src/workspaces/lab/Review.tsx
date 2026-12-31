@@ -23,7 +23,13 @@ export function ReviewActions({ study, r }: { study: Study; r?: Result }) {
         ? loadAudit(study, raw)
         : { values: restore(study, raw), sources: lab.sources }
       if (get().project !== project || get().page !== 'lab') return
-      edit({ lab: { ...lab, sources, values: { ...lab.values, ...inputs } } })
+      edit({
+        lab: {
+          ...lab,
+          sources: audit ? { intervals: lab.sources?.intervals, ...sources } : sources,
+          values: { ...lab.values, ...inputs },
+        },
+      })
       setStatus({ state: 'loaded', snapshot: get().project.lab })
     } catch {
       setStatus({ state: 'invalid', snapshot: lab })

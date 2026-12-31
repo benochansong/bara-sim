@@ -17,7 +17,9 @@ export type Audit = {
   flags: number[]
   source: string
 }
+export type ReportTable = { title: string; headers: string[]; rows: (string | number)[][] }
 export type Result = {
+  tables?: ReportTable[]
   checks?: ReturnType<typeof import('./cases/98').assess>['checks']
   scene?: import('./cases/91').SceneFrame[]
   summary?: { columns: [string, string][]; rows: number[][] }

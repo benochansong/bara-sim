@@ -1179,6 +1179,20 @@ try {
         await p.locator('.wide').first().click()
         await title('LAB')
         await p.getByText('Imported series · 1 d').waitFor()
+        const jump = p.getByLabel('Jump to study')
+        await jump.selectOption('75')
+        const audit = p.waitForEvent('download')
+        await click('JSON')
+        await p
+          .locator('input[accept=".json"]')
+          .setInputFiles({
+            name: 'site.json',
+            mimeType: 'application/json',
+            buffer: await readFile(await (await audit).path()),
+          })
+        await p.locator('.plant [role=status]').waitFor()
+        await jump.selectOption('80')
+        await p.getByText('Imported series · 1 d').waitFor()
         await click('Restore demo')
         assert.equal(await p.getByTestId('summary').locator('tbody tr').count(), 3)
       },
@@ -1239,6 +1253,78 @@ try {
         assert.ok((await readFile(await png.path())).length > 6000)
         await png.saveAs('test-results/facility95-view.png')
         await p.locator('header select').selectOption('ko')
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await p.locator('main.plant').evaluate((n) => (n.scrollTop = 0))
+      },
+      final100: async ({ p, title, click }) => {
+        await click('Facility report')
+        const select = p.getByLabel('Jump to study')
+        await p.locator('[data-yard="100"] canvas').waitFor()
+        assert.equal(await select.locator('option').count(), 70)
+        assert.equal(await p.getByTestId('targets').locator('tbody tr').count(), 4)
+        const getFile = async (name) => {
+          const dl = p.waitForEvent('download')
+          await click(name)
+          return await dl
+        }
+        const send = (data) =>
+          p.getByTestId('bundle').setInputFiles({
+            name: 'sample.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(data)),
+          })
+        const pack = await getFile('JSON')
+        const raw = JSON.parse(await readFile(await pack.path(), 'utf8'))
+        assert.equal(raw.step, 100)
+        assert.equal(raw.series.length, 864)
+        await pack.saveAs('test-results/facility100.json')
+        const csv = await getFile('CSV')
+        assert.equal((await readFile(await csv.path(), 'utf8')).split('\n').length, 865)
+        await csv.saveAs('test-results/facility100.csv')
+        await select.selectOption('99')
+        const limit = p.getByLabel('Electricity gap · kWh')
+        await send({ ...raw, version: 4 })
+        await p.locator('.plant [role=alert]').waitFor()
+        assert.equal(await limit.inputValue(), '1')
+        await send({ ...raw, inputs: { ...raw.inputs, allowBase: 25 } })
+        await p.locator('.plant [role=status]').waitFor()
+        assert.equal(await limit.inputValue(), '25')
+        const back = JSON.parse(await readFile(await (await getFile('JSON')).path(), 'utf8'))
+        assert.equal(back.step, 99)
+        await title('Undo')
+        assert.equal(await limit.inputValue(), '1')
+        await select.selectOption('100')
+        await send(back)
+        await p.locator('.plant [role=status]').waitFor()
+        assert.equal(await limit.inputValue(), '25')
+        await title('Undo')
+        assert.equal(await limit.inputValue(), '1')
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('LAB')
+        await p.locator('[data-yard="100"] canvas').waitFor()
+        for (const lang of ['en', 'ko']) {
+          await p.locator('header select').selectOption(lang)
+          const download = await getFile('HTML')
+          const doc = await b.newPage()
+          await doc.setContent(await readFile(await download.path(), 'utf8'))
+          assert.equal(await doc.locator('script').count(), 0)
+          assert.equal(await doc.locator('svg polyline').count(), 2)
+          assert.equal(
+            await doc.locator('h1').innerText(),
+            lang === 'ko' ? '통합 설비 보고서' : 'Facility report',
+          )
+          assert.equal(await doc.locator('table').count(), 7)
+          await doc.setViewportSize({ width: 390, height: 844 })
+          assert(await doc.evaluate(() => document.documentElement.scrollWidth <= 390))
+          await doc.setViewportSize({ width: 1100, height: 900 })
+          if (lang === 'ko') await doc.screenshot({ path: 'test-results/report100.png' })
+          await doc.close()
+          await download.saveAs('test-results/facility100.' + lang + '.html')
+        }
         await p.setViewportSize({ width: 390, height: 844 })
         assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })

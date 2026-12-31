@@ -101,7 +101,48 @@
   margin-bottom: 12px;
 }
 .plant .dy-tabs {
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.plant .dy-tabs button {
+  justify-content: flex-start;
+  padding-inline: 10px;
+  text-align: left;
+}
+.plant .dy-tabs button svg {
+  flex: none;
+}
+@container (max-width:1100px) {
+  .plant .dy-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@container (max-width:820px) {
+  .plant .dy-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .plant .dy-tabs button {
+    flex: none;
+  }
+}
+@container (max-width:550px) {
+  .plant .dy-title span {
+    display: none;
+  }
+  .plant .dy-title select {
+    flex: auto;
+  }
+  .plant .lab-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  .plant .lab-nav button {
+    flex: none;
+  }
 }
 .lab-nav {
   display: flex;

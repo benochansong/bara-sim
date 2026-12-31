@@ -1,4 +1,5 @@
 import { Choices } from './Choices'
+import { ReportTables } from './ReportTables'
 import { Targets } from './Targets'
 import { PackageActions } from './Package'
 import { Balance } from './Balance'
@@ -114,6 +115,24 @@ export default function Workspace() {
         <FlaskConical />
         <h1>{t('Engineering lab', '설비 해석실')}</h1>
         <span>{t('Educational models · linked inputs', '교육용 모델 · 설비별 입력 공유')}</span>
+        <select
+          style={{ marginLeft: 'auto', maxWidth: '100%', width: 232 }}
+          aria-label={t('Jump to study', '해석 바로가기')}
+          value={study.id}
+          onChange={(e) => switchStudy(+e.target.value)}
+        >
+          {groups.map((g, i) => (
+            <optgroup key={g} label={label(g)}>
+              {catalog
+                .filter((c) => Math.floor((c.id - 31) / 5) === i)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.id} · {label(c.name)}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
       </div>
       <div className="dy-tabs">
         {groups.map((g, i) => {
@@ -276,6 +295,7 @@ export default function Workspace() {
                 </Suspense>
               )}
               {r.checks && <Targets checks={r.checks} />}
+              {r.tables && <ReportTables tables={r.tables} />}
               {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}

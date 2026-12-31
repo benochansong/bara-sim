@@ -2,9 +2,11 @@ import { useState, useRef } from 'react'
 import { useT, useEditor, edit, get } from '../../stores/editor'
 import type { Study, Result } from '../../core/lab/model'
 import { saveBundle, readBundle } from '../../core/lab/bundle'
+import { html } from '../../core/lab/publication'
 import { download } from '../../core/project/actions'
 export function PackageActions({ study, result }: { study: Study; result?: Result }) {
   const t = useT(),
+    ko = useEditor((s) => s.ko),
     project = useEditor((s) => s.project),
     { lab } = project,
     file = useRef<HTMLInputElement>(null)
@@ -50,6 +52,21 @@ export function PackageActions({ study, result }: { study: Study; result?: Resul
       >
         JSON
       </button>
+      {study.id === 100 && (
+        <button
+          disabled={!result}
+          className="dy-action"
+          onClick={() =>
+            result &&
+            download(
+              'bara-facility.html',
+              html(study, lab.values, result, lab.sources ?? {}, ko, project.name),
+            )
+          }
+        >
+          HTML
+        </button>
+      )}
       {status?.snapshot === lab && (
         <div role={status.ok ? 'status' : 'alert'}>
           {status.ok
