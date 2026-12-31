@@ -1,4 +1,4 @@
-import { type Study, ensure, type Field } from '../model'
+import { type Study, ensure } from '../model'
 import { rotorFields, rotor } from './31'
 export default {
   id: 34,

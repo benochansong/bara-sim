@@ -85,8 +85,12 @@ export function Plot({
     i = Math.min(n - 1, cursor)
   const left = xs[0],
     range = xs[n - 1] - left || 1
-  const high = Math.max(...ys, ...(second ?? [])),
-    low = Math.min(...ys, ...(second ?? [])),
+  const extrema = (fn: (a: number, b: number) => number) => {
+    const first = ys.reduce((a, b) => fn(a, b))
+    return second?.reduce((a, b) => fn(a, b), first) ?? first
+  }
+  const high = extrema(Math.max),
+    low = extrema(Math.min),
     pad = (high - low || Math.abs(high) || 1) * 0.1
   const x = (j: number) => 86 + ((xs[j] - left) * 686) / range,
     y = (v: number) => 18 + ((high + pad - v) * 208) / (high - low + 2 * pad)

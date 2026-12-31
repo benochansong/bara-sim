@@ -1,4 +1,4 @@
-import { type Study, grid, type Field } from '../model'
+import { type Study, grid } from '../model'
 import { shaft } from './32'
 import { rotorFields } from './31'
 const basis = [...shaft.slice(0, 3), rotorFields[3], rotorFields[4]]
