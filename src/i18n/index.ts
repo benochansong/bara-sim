@@ -6,6 +6,7 @@ import {
   Thermometer,
   CircuitBoard,
   AudioLines,
+  FlaskConical,
   Home,
   Box,
   Cog,
@@ -41,6 +42,7 @@ export const icons = {
   thermal: Thermometer,
   electrothermal: CircuitBoard,
   dynamics: AudioLines,
+  lab: FlaskConical,
   analytics: ChartNoAxesCombined,
   settings: Settings,
 }
@@ -79,6 +81,7 @@ export const names = [
   '열전달',
   '전기·열 연성',
   '진동 해석',
+  '설비 해석실',
   '분석',
   '설정',
 ]
@@ -139,5 +142,6 @@ export const available: Page[] = [
   'thermal',
   'electrothermal',
   'dynamics',
+  'lab',
   'analytics',
 ]

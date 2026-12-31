@@ -1,0 +1,64 @@
+.plant .dy-title {
+  margin-bottom: 12px;
+}
+.plant .dy-tabs {
+  gap: 7px;
+}
+.lab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 11px 0 16px;
+}
+.lab-nav b {
+  color: #64b7f8;
+  font:
+    12px Consolas,
+    monospace;
+  margin-right: 4px;
+}
+.plant .dy-layout {
+  grid-template-columns: 276px minmax(0, 1fr);
+}
+.plant .dy-row h3 {
+  font-size: 16px;
+}
+.lab-input label {
+  min-height: 34px;
+  border-bottom: 1px solid #1b3046;
+  padding: 4px 0;
+}
+.lab-input label input {
+  width: 92px;
+  text-align: right;
+}
+.plant .dy-cards span {
+  font-size: 11px;
+  color: #ffbc74;
+}
+.plant summary {
+  cursor: pointer;
+  color: #90c8f1;
+}
+.plant details[open] summary {
+  margin-bottom: 10px;
+}
+.plant .dy-chart svg {
+  max-height: 380px;
+}
+@container (max-width:950px) {
+  .plant .dy-layout {
+    grid-template-columns: 225px minmax(0, 1fr);
+  }
+}
+@container (max-width:710px) {
+  .lab-nav button {
+    flex: auto;
+  }
+  .plant .dy-view {
+    order: 0;
+  }
+  .plant .dy-layout {
+    display: flex;
+  }
+}

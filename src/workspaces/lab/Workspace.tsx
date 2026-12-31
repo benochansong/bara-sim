@@ -1,0 +1,219 @@
+import { useMemo, useState } from 'react'
+import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
+import { edit, useEditor, useT } from '../../stores/editor'
+import { download } from '../../core/project/actions'
+import { catalog } from '../../core/lab/catalog'
+import { bi, run, csv, type Values } from '../../core/lab/model'
+import { Num, Plot, fmt } from '../dynamics/common'
+import '../dynamics/style.css'
+import './lab.css'
+const groups = [
+  'Rotating machinery|회전기계',
+  'Hydraulics|배관 수리',
+  'Thermal storage|열저장',
+  'Plant operations|설비 운전',
+]
+const icons = [Fan, Waves, Thermometer, Network]
+export default function Workspace() {
+  const lab = useEditor((s) => s.project.lab),
+    ko = useEditor((s) => s.ko),
+    t = useT()
+  const label = (s: string) => bi(s, ko)
+  const change = (p: Partial<typeof lab>) => edit({ lab: { ...lab, ...p } })
+  const study = catalog.find((s) => s.id === lab.id) ?? catalog[0],
+    section = Math.floor((study.id - 31) / 5)
+  const [axis, choose] = useState(1)
+  const solve = (values: Values) => {
+    try {
+      return { result: run(study, values) }
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Invalid model|모델 오류' }
+    }
+  }
+  const { result: r, error } = useMemo(() => solve(lab.values), [study, lab.values])
+  const column = r?.columns[axis] ? axis : 1
+  const pin = lab.pin?.id === study.id ? lab.pin : undefined
+  const ref = useMemo(() => (pin ? solve(pin.values).result : undefined), [pin, study])
+  const same =
+    r && ref && r.rows.length === ref.rows.length && r.rows.every((row, i) => row[0] === ref.rows[i][0])
+  function switchStudy(id: number) {
+    choose(1)
+    change({ id })
+  }
+  function defaults() {
+    const values = { ...lab.values }
+    for (const [key] of study.fields) delete values[key]
+    change({ values })
+  }
+  return (
+    <main className="dy plant">
+      <div className="dy-title">
+        <FlaskConical />
+        <h1>{t('Engineering lab', '설비 해석실')}</h1>
+        <span>{t('Educational models · linked inputs', '교육용 모델 · 설비별 입력 공유')}</span>
+      </div>
+      <div className="dy-tabs">
+        {groups.map((g, i) => {
+          const first = 31 + i * 5,
+            Icon = icons[i]
+          return catalog.some((s) => s.id === first) ? (
+            <button aria-pressed={section === i} key={i} onClick={() => switchStudy(first)}>
+              <Icon />
+              {label(g)}
+            </button>
+          ) : null
+        })}
+      </div>
+      <div className="lab-nav">
+        {catalog
+          .filter((s) => Math.floor((s.id - 31) / 5) === section)
+          .map((s) => (
+            <button
+              key={s.id}
+              data-study={s.id}
+              aria-pressed={s.id === study.id}
+              onClick={() => switchStudy(s.id)}
+            >
+              <b>{s.id}</b>
+              {label(s.name)}
+            </button>
+          ))}
+      </div>
+      <div className="dy-layout">
+        <div className="dy-box lab-input">
+          <div className="dy-row">
+            <h3>{t('Parameters', '입력 조건')}</h3>
+            <button title={t('Reset inputs', '입력 초기화')} onClick={defaults}>
+              <RotateCcw />
+            </button>
+          </div>
+          {study.fields.map(([key, title, unit, value, min, max]) => (
+            <Num
+              key={key}
+              label={label(title) + (unit === '1' ? '' : ' · ' + unit)}
+              min={min}
+              max={max}
+              value={lab.values[key] ?? value}
+              onValue={(x) => change({ values: { ...lab.values, [key]: x } })}
+            />
+          ))}
+          <div className="dy-note">
+            {t(
+              'Matching inputs carry across studies. Enter to apply.',
+              '같은 설비 조건을 공유합니다. Enter로 반영하세요.',
+            )}
+          </div>
+        </div>
+        <div className="dy-view">
+          <div className="dy-row">
+            <h3 data-testid="lab-title">{label(study.name)}</h3>
+            <button
+              disabled={!pin && !r}
+              onClick={() => change({ pin: pin ? undefined : { id: study.id, values: lab.values } })}
+            >
+              <Pin />
+              {pin ? t('Unpin', '기준 해제') : t('Pin result', '기준 고정')}
+            </button>
+            <button disabled={!r} onClick={() => r && download('study-' + study.id + '.csv', csv(r))}>
+              <Download />
+              CSV
+            </button>
+          </div>
+          {r ? (
+            <>
+              <div className="dy-cards">
+                {r.metrics.map(([name, value, unit], i) => (
+                  <div key={i}>
+                    <small>{label(name)}</small>
+                    <b>
+                      {fmt(value, 4)} <small>{unit === '1' ? '' : unit}</small>
+                    </b>
+                    {ref && <span>Δ {fmt(value - ref.metrics[i][1], 5)}</span>}
+                  </div>
+                ))}
+              </div>
+              <div className="dy-box">
+                <div className="dy-row">
+                  {r.columns.map(
+                    ([name], i) =>
+                      i > 0 && (
+                        <button key={i} aria-pressed={i === column} onClick={() => choose(i)}>
+                          {label(name)}
+                        </button>
+                      ),
+                  )}
+                </div>
+                <Plot
+                  xs={r.rows.map((row) => row[0])}
+                  ys={r.rows.map((row) => row[column])}
+                  xUnit={r.columns[0][1]}
+                  yUnit={r.columns[column][1]}
+                  second={same ? ref.rows.map((row) => row[column]) : undefined}
+                />
+                <small>
+                  {label(r.columns[0][0])} · {r.columns[0][1]}{' '}
+                  {ref &&
+                    (same
+                      ? t(' / Orange = pinned result', ' / 주황 = 기준')
+                      : t(
+                          ' / Different grid. Compare metrics above.',
+                          ' / 축이 달라 상단 지표로 비교합니다.',
+                        ))}
+                </small>
+              </div>
+              <details className="dy-box">
+                <summary>
+                  {t('Data table', '결과 표')} · {r.rows.length}
+                </summary>
+                <Table rows={r.rows} labels={r.columns.map(([n, u]) => label(n) + ' · ' + u)} />
+              </details>
+            </>
+          ) : (
+            <div className="dy-box" role="alert">
+              {label(error ?? 'Error|오류')}
+            </div>
+          )}
+          <div className="dy-note">{label(study.note)}</div>
+        </div>
+      </div>
+    </main>
+  )
+}
+function Table({ rows, labels }: { rows: number[][]; labels: string[] }) {
+  const [page, setPage] = useState(0)
+  const last = Math.floor((rows.length - 1) / 50),
+    i = Math.min(page, last)
+  return (
+    <>
+      <div className="dy-row">
+        <button disabled={!i} onClick={() => setPage(i - 1)}>
+          ←
+        </button>
+        {i + 1} / {last + 1}
+        <button disabled={i === last} onClick={() => setPage(i + 1)}>
+          →
+        </button>
+      </div>
+      <div className="dy-scroll">
+        <table>
+          <thead>
+            <tr>
+              {labels.map((l, j) => (
+                <th key={j}>{l}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(50 * i, 50 * i + 50).map((row, j) => (
+              <tr key={j}>
+                {row.map((v, k) => (
+                  <td key={k}>{fmt(v, 6)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}

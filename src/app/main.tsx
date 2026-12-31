@@ -32,6 +32,7 @@ import {
 import { blank } from '../core/project/model'
 import { Home, Info, Recent } from '../components/Home'
 import '../styles/app.css'
+const Lab = lazy(() => import('../workspaces/lab/Workspace'))
 const Dynamics = lazy(() => import('../workspaces/dynamics/Workspace'))
 const Electrothermal = lazy(() => import('../workspaces/electrothermal/Workspace'))
 const Thermal = lazy(() => import('../workspaces/thermal/Workspace'))
@@ -128,7 +129,7 @@ function App() {
         <em />
         <button
           className="run"
-          disabled={!studio || run === 'running'}
+          disabled={!studio || page === 'lab' || run === 'running'}
           title={t('Run', '실행')}
           onClick={() => set({ run: 'running' })}
         >
@@ -138,6 +139,7 @@ function App() {
         <button
           title={t('Pause', '일시정지')}
           disabled={
+            page === 'lab' ||
             page === 'dynamics' ||
             page === 'electrothermal' ||
             page === 'thermal' ||
@@ -188,7 +190,9 @@ function App() {
         </nav>
         {studio ? (
           <Suspense fallback={<main>…</main>}>
-            {page === 'dynamics' ? (
+            {page === 'lab' ? (
+              <Lab key={project.id} />
+            ) : page === 'dynamics' ? (
               <Dynamics key={project.id} />
             ) : page === 'electrothermal' ? (
               <Electrothermal key={project.id} />

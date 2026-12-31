@@ -979,6 +979,45 @@ try {
         assert(await p.locator('main.dy').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      lab: async ({ p, title, click }) => {
+        await title('LAB')
+        await p.getByTestId('lab-title').waitFor()
+        await click('Pin result')
+        const first = p.locator('.lab-input input').first()
+        await first.fill('14')
+        await first.press('Enter')
+        await p.getByText(/Δ /).first().waitFor()
+        await title('Undo')
+        assert.equal(await first.inputValue(), '12')
+        const dl = p.waitForEvent('download')
+        await click('CSV')
+        await dl
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('LAB')
+        await p.getByText('Unpin').waitFor()
+        for (const group of await p.locator('.plant .dy-tabs button').all()) {
+          await group.click()
+          for (const b of await p.locator('[data-study]').all()) {
+            await b.click()
+            assert.equal(await b.getAttribute('aria-pressed'), 'true')
+            await p.locator('.plant .dy-chart').first().waitFor()
+            assert.equal(await p.locator('.plant [role=alert]').count(), 0)
+          }
+        }
+        await p.locator('header select').selectOption('ko')
+        await p.getByRole('heading', { name: '설비 해석실', exact: true }).waitFor()
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+      },
+      labdetail: async ({ p, title }) => {
+        await title('LAB')
+        await p.getByTestId('lab-title').waitFor()
+        await p.locator('.plant summary').first().click()
+        await p.locator('.plant tbody tr').first().waitFor()
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

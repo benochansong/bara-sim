@@ -1,3 +1,4 @@
+import { lab } from '../lab/model'
 import { dynamics } from '../dynamics/model'
 import { config as electrothermalConfig } from '../electrothermal/model'
 import { config as thermalConfig } from '../thermal/model'
@@ -147,6 +148,7 @@ export const schema = z
     thermal: thermalConfig.prefault({}),
     electrothermal: electrothermalConfig.prefault({}),
     dynamics: dynamics.prefault({}),
+    lab: lab.prefault({}),
     cfd: cfdConfig.prefault({}),
     fem: femConfig.prefault({}),
     numerical: notebook.prefault({}),
