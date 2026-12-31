@@ -1,12 +1,14 @@
 import { Balance } from './Balance'
 import { Matrix } from './Matrix'
 import { Level } from './Level'
+import { Intervals } from './Intervals'
 import { MeterFile } from './MeterFile'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
 import { useMemo, useState } from 'react'
 import {
   SlidersHorizontal,
+  ChartNoAxesCombined,
   Zap,
   BatteryCharging,
   ClipboardCheck,
@@ -39,6 +41,7 @@ const groups = [
   'Site power|사업장 전력',
   'Resilience|정전 대응',
   'Validation|운전 검증',
+  'Time series|다일 해석',
 ]
 const icons = [
   Fan,
@@ -50,6 +53,7 @@ const icons = [
   Zap,
   BatteryCharging,
   ClipboardCheck,
+  ChartNoAxesCombined,
 ]
 export default function Workspace() {
   const lab = useEditor((s) => s.project.lab),
@@ -130,8 +134,11 @@ export default function Workspace() {
               <RotateCcw />
             </button>
           </div>
-          {study.id >= 71 && <MeterFile />}
-          {((study.id >= 51 && study.id <= 55) || site) && <CurveFile />}
+          {study.id >= 71 && study.id <= 75 && <MeterFile />}
+          {study.fields.some((f) => f[0] === 'baseScale') && <Intervals />}
+          {((study.id >= 51 && study.id <= 55) ||
+            site ||
+            study.fields.some((f) => f[0] === 'flowSet')) && <CurveFile />}
           {(!grouped
             ? [[t('Inputs', '입력'), study.fields] as const]
             : site
