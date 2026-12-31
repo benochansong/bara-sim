@@ -292,6 +292,36 @@ try {
 
     console.log('STEP 28 PASS')
   }
+  {
+    const { calibrate, updated } = await core('dynamics/calibration')
+    const base = example(1)
+    const target = updated(base, 1.2, 0.05)
+    const record = { rate: base.rate, start: 0, samples: transient(target).a }
+    const c = dynamics.parse({ ...base, signal: { record }, validation: { useCsv: true } })
+    const result = calibrate(c)
+    console.log('Calibration', result.best, result.before, result.after)
+    assert.ok(result.improved)
+    near(result.best.ratio, 1.2)
+    near(result.best.zeta, 0.05)
+    near(result.after.train, 0)
+    near(result.after.test, 0)
+    const changed = structuredClone(c)
+    for (let i = result.split; i < record.samples.length; i++)
+      changed.signal.record.samples[i] = result.baseline[i]
+    const independent = calibrate(changed)
+    assert.deepEqual(independent.best, result.best)
+    assert.ok(!independent.improved)
+    assert.ok(!calibrate({ ...c, ...{ stages: target.stages, damping: 0.05 } }).improved)
+    assert.throws(() => calibrate({ ...c, calibration: { ...c.calibration, lo: 2 } }), /BOUNDS/)
+    assert.throws(() => calibrate({ ...c, validation: { ...c.validation, lag: 5000 } }))
+    assert.throws(
+      () =>
+        calibrate({ ...c, signal: { ...c.signal, record: { ...record, samples: Array(512).fill(0) } } }),
+      /FLAT/,
+    )
+
+    console.log('STEP 29 PASS')
+  }
 } finally {
   await server.close()
 }

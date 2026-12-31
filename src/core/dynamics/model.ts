@@ -46,6 +46,15 @@ export const experiment = z
 export const dynamics = z
   .object({
     version: z.literal(1).default(1),
+    calibration: z
+      .object({
+        lo: z.number().min(0.1).max(5).default(0.6),
+        hi: z.number().min(0.1).max(5).default(1.4),
+        z0: z.number().min(0).max(0.99).default(0),
+        z1: z.number().min(0).max(0.99).default(0.1),
+        percent: z.number().min(40).max(85).default(65),
+      })
+      .prefault({}),
     decay: z
       .object({
         start: z.number().min(0).max(2e6).default(0),
