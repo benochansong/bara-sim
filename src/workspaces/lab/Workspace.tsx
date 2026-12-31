@@ -6,6 +6,7 @@ import { catalog } from '../../core/lab/catalog'
 import { bi, run, csv, type Values } from '../../core/lab/model'
 import { Num, Plot, fmt } from '../dynamics/common'
 import '../dynamics/style.css'
+import { Review, ReviewActions } from './Review'
 import './lab.css'
 const groups = [
   'Rotating machinery|회전기계',
@@ -125,6 +126,7 @@ export default function Workspace() {
         <div className="dy-view">
           <div className="dy-row">
             <h3 data-testid="lab-title">{label(study.name)}</h3>
+            {study.id === 50 && <ReviewActions study={study} r={r} />}
             <button
               disabled={!pin && !r}
               onClick={() => change({ pin: pin ? undefined : { id: study.id, values: lab.values } })}
@@ -146,10 +148,13 @@ export default function Workspace() {
                     <b>
                       {fmt(value, 4)} <small>{unit === '1' ? '' : unit}</small>
                     </b>
-                    {ref && <span>Δ {fmt(value - ref.metrics[i][1], 5)}</span>}
+                    {ref && ref.metrics[i][0] === name && (
+                      <span>Δ {fmt(value - ref.metrics[i][1], 5)}</span>
+                    )}
                   </div>
                 ))}
               </div>
+              {r.review && <Review result={r} />}
               <div className="dy-box">
                 <div className="dy-row">
                   {r.columns.map(

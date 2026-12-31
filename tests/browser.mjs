@@ -1018,6 +1018,55 @@ try {
         await p.locator('.plant summary').first().click()
         await p.locator('.plant tbody tr').first().waitFor()
       },
+      review50: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Plant operations')
+        await p.locator('[data-study="50"]').click()
+        await p.getByText('Nominal day', { exact: true }).waitFor()
+        assert.equal(await p.locator('.plant-bars button').count(), 24)
+        await p.getByLabel('Hour ending 8', { exact: true }).click()
+        assert.equal(
+          await p.getByLabel('Hour ending 8', { exact: true }).getAttribute('aria-pressed'),
+          'true',
+        )
+        const file = p.locator('.plant input[type=file]')
+        const dl = p.waitForEvent('download')
+        await click('JSON')
+        const archive = JSON.parse(await readFile(await (await dl).path(), 'utf8'))
+        assert.equal(archive.trials.rows.length, 200)
+        const send = (o) =>
+          file.setInputFiles({
+            name: 'study.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(o)),
+          })
+        const drop = p.getByLabel('Loop ΔT · K')
+        await send({ ...archive, inputs: { ...archive.inputs, drop: -1 } })
+        await p.locator('.plant [role=alert]').waitFor()
+        assert.equal(await drop.inputValue(), '5')
+        await send({ ...archive, inputs: { ...archive.inputs, drop: 4 } })
+        await p.locator('.plant [role=status]').waitFor()
+        assert.equal(await drop.inputValue(), '4')
+        await title('Undo')
+        assert.equal(await drop.inputValue(), '5')
+        await p.locator('header select').selectOption('ko')
+        const ev = p.waitForEvent('download')
+        await click('HTML')
+        const report = await ev
+        const raw = await readFile(await report.path(), 'utf8')
+        const doc = await b.newPage()
+        await doc.setContent(raw)
+        assert.ok((await doc.locator('h1').innerText()).includes('통합 설비 검토'))
+        assert.equal(await doc.locator('script').count(), 0)
+        assert.equal(await doc.locator('svg rect').count(), 48)
+        await doc.close()
+        await report.saveAs('test-results/plant-review.ko.html')
+        await p.setViewportSize({ width: 390, height: 844 })
+        const body = p.locator('main.plant')
+        assert(await body.evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await body.evaluate((n) => (n.scrollTop = 0))
+      },
       transport: async ({ p, title, click, wait }) => {
         await title('TRANSPORT')
         await click('Virtual LiDAR Test Environment')

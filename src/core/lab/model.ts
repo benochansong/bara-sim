@@ -10,6 +10,7 @@ export const lab = z.object({
 export type Field = [key: string, label: string, unit: string, value: number, min: number, max: number]
 export type Values = Record<string, number>
 export type Result = {
+  review?: ReturnType<typeof import('./cases/49').ensemble>
   metrics: [string, number, string][]
   columns: [string, string][]
   rows: number[][]

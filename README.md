@@ -1,5 +1,7 @@
 # BARA SIM
 
+[STEP 31–50 · 프롬프트, 실행 방법과 검증 보고서](docs/STEP31-50.ko.md)
+
 [STEP 26–30 · 프롬프트, 실행 방법과 검증 보고서](docs/STEP26-30.ko.md)
 
 [STEP 19–25 · 실행 방법, 단계별 프롬프트와 검증 보고서](docs/STEP19-25.ko.md)

@@ -48,6 +48,16 @@ export function ensemble(p: Values) {
     wins: rows.filter((r) => r[7] < -1e-8).length / 2,
   }
 }
+export const trialColumns: [string, string][] = [
+  ['Trial|표본', '1'],
+  ['Selected score|선택 평가비용', 'KRW'],
+  ['Baseline score|기준 평가비용', 'KRW'],
+  ['Heat gap|미공급열', 'kWh'],
+  ['Load multiplier|부하 배율', '1'],
+  ['Capacity multiplier|출력 배율', '1'],
+  ['Bill|전력량 요금', 'KRW'],
+  ['Score change|평가비용 차이', 'KRW'],
+]
 export default {
   id: 49,
   name: 'Scenario uncertainty|운전 불확실성',
@@ -62,16 +72,7 @@ export default {
         ['Shortfall cases|미공급 빈도', frequency, '%'],
         ['Lower score|기준보다 개선', wins, '%'],
       ],
-      columns: [
-        ['Trial|표본', '1'],
-        ['Selected score|선택 평가비용', 'KRW'],
-        ['Baseline score|기준 평가비용', 'KRW'],
-        ['Heat gap|미공급열', 'kWh'],
-        ['Load multiplier|부하 배율', '1'],
-        ['Capacity multiplier|출력 배율', '1'],
-        ['Bill|전력량 요금', 'KRW'],
-        ['Score change|평가비용 차이', 'KRW'],
-      ],
+      columns: trialColumns,
       rows,
     }
   },
