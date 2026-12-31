@@ -11,7 +11,14 @@ export const lab = z.object({
 })
 export type Field = [key: string, label: string, unit: string, value: number, min: number, max: number]
 export type Values = Record<string, number>
+export type Audit = {
+  ledger: [string, string, number, number][]
+  checks: [string, string, number][]
+  flags: number[]
+  source: string
+}
 export type Result = {
+  audit?: Audit
   bus?: import('./cases/64').Bus[]
   transfer?: { id: number; values: Values; label: string }
   pair?: [number, number]

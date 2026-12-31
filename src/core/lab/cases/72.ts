@@ -60,8 +60,17 @@ export default {
         ['Original|기존', 'kW'],
         ['Error|보정 오차', 'kW'],
         ['Validation|검증', '1'],
+        ['Net error after PV|발전 반영 순수요 오차', 'kW'],
       ],
-      rows: a.fitted.map((h) => [h.t + 1, h.estimate, h.actual, h.load, h.err, +reserved(h.t)]),
+      rows: a.fitted.map((h) => [
+        h.t + 1,
+        h.estimate,
+        h.actual,
+        h.load,
+        h.err,
+        +reserved(h.t),
+        h.err - h.pvDiff,
+      ]),
     }
   },
 } satisfies Study

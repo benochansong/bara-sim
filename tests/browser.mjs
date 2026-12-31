@@ -1085,6 +1085,77 @@ try {
         assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
         await p.setViewportSize({ width: 1440, height: 940 })
       },
+      audit75: async ({ p, title, click }) => {
+        await title('LAB')
+        await click('Validation')
+        const visit = async (n) => p.locator('[data-study="' + n + '"]').click()
+        const getFile = async (name) => {
+          const event = p.waitForEvent('download')
+          await click(name)
+          return await event
+        }
+        const send = async (f, ext, v) =>
+          f.setInputFiles({
+            name: 'audit.' + ext,
+            mimeType: ext === 'csv' ? 'text/csv' : 'application/json',
+            buffer: Buffer.from(v),
+          })
+        const meter = p.getByTestId('meter')
+        const text = await readFile(await (await getFile('Meter CSV')).path(), 'utf8')
+        await send(meter, 'csv', text.replace('load_kW', 'load_MW'))
+        await p.locator('.plant [role=alert]').waitFor()
+        await send(meter, 'csv', text.replace('16.2', '19.5'))
+        await p.getByText('Imported meter data', { exact: true }).waitFor()
+        await visit(72)
+        await click('Apply fit to 71')
+        await p.getByRole('heading', { name: 'Meter records' }).waitFor()
+        await title('Undo')
+        await p.getByRole('heading', { name: 'Load calibration' }).waitFor()
+        await visit(75)
+        await title('Save')
+        await title('HOME')
+        await p.locator('.wide').first().click()
+        await title('LAB')
+        await p.getByRole('heading', { name: 'Site audit' }).waitFor()
+        const raw = JSON.parse(await readFile(await (await getFile('JSON')).path(), 'utf8'))
+        assert.equal(raw.meter[0][1], 19.5)
+        assert.equal(raw.result.rows.length, 24)
+        await click('Use synthetic data')
+        const load = p.locator('input[accept=".json"]')
+        await send(load, 'json', JSON.stringify({ ...raw, version: 7 }))
+        await p.locator('.plant [role=alert]').waitFor()
+        await p.getByText('Synthetic meter data', { exact: true }).waitFor()
+        raw.result.rows[0][1] = 4321
+        await send(load, 'json', JSON.stringify(raw))
+        await p.locator('.plant [role=status]').waitFor()
+        await p.getByText('Imported meter data', { exact: true }).waitFor()
+        const csv = await readFile(await (await getFile('CSV')).path(), 'utf8')
+        assert.equal(Number(csv.split('\n')[1].split(',')[1]), 19.5)
+        await title('Undo')
+        await p.getByText('Synthetic meter data', { exact: true }).waitFor()
+        assert.equal(await p.locator('.plant [role=status]').count(), 0)
+        const exampleJSON = await getFile('JSON')
+        await exampleJSON.saveAs('test-results/site-audit.json')
+        for (const lang of ['en', 'ko']) {
+          await p.locator('header select').selectOption(lang)
+          const report = await getFile('HTML')
+          const html = await readFile(await report.path(), 'utf8')
+          const doc = await b.newPage()
+          await doc.setContent(html)
+          assert.equal(await doc.locator('.hour').count(), 24)
+          assert.equal(await doc.locator('script').count(), 0)
+          assert.equal(
+            await doc.locator('h1').innerText(),
+            lang === 'ko' ? '사업장 운전 검토' : 'Site audit',
+          )
+          await report.saveAs('test-results/site-audit.' + lang + '.html')
+          await doc.close()
+        }
+        await p.setViewportSize({ width: 390, height: 844 })
+        assert(await p.locator('main.plant').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+        await p.setViewportSize({ width: 1440, height: 940 })
+        await p.locator('main.plant').evaluate((n) => (n.scrollTop = 0))
+      },
       labdetail: async ({ p, title }) => {
         await title('LAB')
         await p.getByTestId('lab-title').waitFor()

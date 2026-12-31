@@ -1,3 +1,4 @@
+import { auditHTML, loadAudit, saveAudit, holdoutNote } from '../../core/lab/audit'
 import { useState, useRef } from 'react'
 import { Download, FileText, Upload } from 'lucide-react'
 import { useT, useEditor, get, edit } from '../../stores/editor'
@@ -10,17 +11,22 @@ export function ReviewActions({ study, r }: { study: Study; r?: Result }) {
   const t = useT(),
     { project, ko } = useEditor(),
     { lab } = project
+  const audit = study.id === 75
   const file = useRef<HTMLInputElement>(null)
-  const [notice, message] = useState<'invalid' | 'loaded' | ''>('')
+  const [status, setStatus] = useState<{ state: 'invalid' | 'loaded'; snapshot: typeof lab }>()
+  const notice = status?.snapshot === lab ? status.state : undefined
   async function open(f: File) {
     try {
       if (f.size > 1000000) throw Error()
-      const inputs = restore(study, await f.text())
+      const raw = await f.text()
+      const { values: inputs, sources } = audit
+        ? loadAudit(study, raw)
+        : { values: restore(study, raw), sources: lab.sources }
       if (get().project !== project || get().page !== 'lab') return
-      edit({ lab: { ...lab, values: { ...lab.values, ...inputs } } })
-      message('loaded')
+      edit({ lab: { ...lab, sources, values: { ...lab.values, ...inputs } } })
+      setStatus({ state: 'loaded', snapshot: get().project.lab })
     } catch {
-      message('invalid')
+      setStatus({ state: 'invalid', snapshot: lab })
     }
   }
   return (
@@ -42,7 +48,13 @@ export function ReviewActions({ study, r }: { study: Study; r?: Result }) {
       </button>
       <button
         disabled={!r}
-        onClick={() => r && download('plant-review.json', archive(study, lab.values, r))}
+        onClick={() =>
+          r &&
+          download(
+            audit ? 'site-audit.json' : 'plant-review.json',
+            audit ? saveAudit(study, lab.values, lab.sources ?? {}, r) : archive(study, lab.values, r),
+          )
+        }
       >
         <Download />
         JSON
@@ -51,7 +63,11 @@ export function ReviewActions({ study, r }: { study: Study; r?: Result }) {
         disabled={!r}
         className="dy-action"
         onClick={() =>
-          r && download('plant-review.html', documentHTML(study, lab.values, r, ko, project.name))
+          r &&
+          download(
+            audit ? 'site-audit.html' : 'plant-review.html',
+            (audit ? auditHTML : documentHTML)(study, lab.values, r, ko, project.name),
+          )
         }
       >
         <FileText />
@@ -61,17 +77,80 @@ export function ReviewActions({ study, r }: { study: Study; r?: Result }) {
         <div className="plant-notice" role={notice === 'invalid' ? 'alert' : 'status'}>
           {notice === 'invalid'
             ? t(
-                'Invalid BARA plant v1 file, units or inputs. No changes applied.',
-                '설비 v1 파일 형식·단위·입력을 확인하세요. 기존 값은 유지됩니다.',
+                audit
+                  ? 'Invalid BARA site v1 inputs, sources or units. No changes applied.'
+                  : 'Invalid BARA plant v1 file, units or inputs. No changes applied.',
+                audit
+                  ? '사업장 v1 파일의 자료, 단위와 입력을 확인하세요. 기존 값은 유지됩니다.'
+                  : '설비 v1 파일 형식·단위·입력을 확인하세요. 기존 값은 유지됩니다.',
               )
             : t(
                 'Inputs loaded and recalculated. Undo restores prior values.',
                 '입력을 불러와 다시 계산했습니다. 실행 취소로 복원할 수 있습니다.',
               )}
-          <button onClick={() => message('')}>×</button>
+          <button aria-label={t('Dismiss', '닫기')} onClick={() => setStatus(undefined)}>
+            ×
+          </button>
         </div>
       )}
     </>
+  )
+}
+export function Audit({ data: a }: { data: NonNullable<Result['audit']> }) {
+  const ko = useEditor((s) => s.ko),
+    t = useT()
+  return (
+    <div className="dy-split">
+      <div className="dy-box">
+        <h3>{t('Day comparison', '하루 운전 비교')}</h3>
+        <div className="dy-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{t('Indicator', '지표')}</th>
+                <th>{t('Model', '모델')}</th>
+                <th>{t('Replay', '기록 재생')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a.ledger.map(([name, u, x, y]) => (
+                <tr key={name}>
+                  <td>
+                    {bi(name, ko)} · {u}
+                  </td>
+                  <td>{fmt(x, 2)}</td>
+                  <td>{fmt(y, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="dy-box">
+        <h3>{bi(a.source, ko)}</h3>
+        <div className="dy-read">
+          <strong>
+            {t('Flagged hours ending', '오차 초과 종료 시각')} ·{' '}
+            {a.flags.join(', ') || t('None', '없음')}
+          </strong>
+        </div>
+        <div className="dy-scroll">
+          <table>
+            <tbody>
+              {a.checks.map(([k, u, x]) => (
+                <tr key={k}>
+                  <td>{bi(k, ko)}</td>
+                  <td>
+                    {fmt(x, 3)} {u}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="dy-note">{bi(holdoutNote, ko)}</div>
+      </div>
+    </div>
   )
 }
 export function Review({ result }: { result: Result }) {

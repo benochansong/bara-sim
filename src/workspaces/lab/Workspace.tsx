@@ -4,13 +4,22 @@ import { Level } from './Level'
 import { MeterFile } from './MeterFile'
 import { CurveFile } from './Sources'
 import type { Sources } from '../../core/lab/sources'
-import { SlidersHorizontal } from 'lucide-react'
-import { Zap } from 'lucide-react'
-import { BatteryCharging } from 'lucide-react'
-import { ClipboardCheck } from 'lucide-react'
-import { Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { FlaskConical, Pin, Download, RotateCcw, Fan, Waves, Thermometer, Network } from 'lucide-react'
+import {
+  SlidersHorizontal,
+  Zap,
+  BatteryCharging,
+  ClipboardCheck,
+  Gauge,
+  FlaskConical,
+  Pin,
+  Download,
+  RotateCcw,
+  Fan,
+  Waves,
+  Thermometer,
+  Network,
+} from 'lucide-react'
 import { edit, useEditor, useT } from '../../stores/editor'
 import { download } from '../../core/project/actions'
 import { catalog } from '../../core/lab/catalog'
@@ -18,7 +27,7 @@ import { sections } from './Balance'
 import { bi, run, csv, type Values } from '../../core/lab/model'
 import { Num, Plot, fmt } from '../dynamics/common'
 import '../dynamics/style.css'
-import { Review, ReviewActions } from './Review'
+import { Audit, Review, ReviewActions } from './Review'
 import './lab.css'
 const groups = [
   'Rotating machinery|회전기계',
@@ -51,7 +60,7 @@ export default function Workspace() {
   const study = catalog.find((s) => s.id === lab.id) ?? catalog[0],
     section = Math.floor((study.id - 31) / 5)
   const [axis, choose] = useState(1)
-  const site = study.id >= 61 && study.id !== 62
+  const site = study.fields.some(([key]) => key === 'siteBase')
   const grouped = (study.id >= 46 && study.id <= 50) || site
   const solve = (values: Values, sources?: Sources) => {
     try {
@@ -175,7 +184,9 @@ export default function Workspace() {
                 {label(r.transfer.label)}
               </button>
             )}
-            {study.id === 50 && <ReviewActions study={study} r={r} />}
+            {(study.id === 50 || study.id === 75) && (
+              <ReviewActions key={study.id} study={study} r={r} />
+            )}
             <button
               disabled={!pin && !r}
               onClick={() =>
@@ -217,6 +228,7 @@ export default function Workspace() {
                   }}
                 />
               )}
+              {r.audit && <Audit data={r.audit} />}
               {r.bus && <Balance bus={r.bus} />}
               {r.review && <Review result={r} />}
               <div className="dy-box">
